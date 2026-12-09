@@ -79,6 +79,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 8px
 .pick,.tsel{width:100%;font-size:15px}.tsel{width:auto;max-width:60%}
 .qt{margin:8px 0;font-size:14px}.qt small{color:var(--mut);font-size:12px}.qt td,.qt th{padding:5px 4px}
 .mm{font-size:13px;color:var(--mut);margin:6px 0;font-variant-numeric:tabular-nums}
+.dtot{display:grid;gap:2px;margin:14px 0 4px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--mint) 14%,var(--card));border:1px solid color-mix(in srgb,var(--mint) 45%,transparent);font-size:14px}.dtot b{font-size:20px}.dtot.over{background:color-mix(in srgb,var(--pro) 14%,var(--card));border-color:var(--pro)}
 .tot{display:grid;gap:6px;margin-top:16px;padding:12px 14px;border-radius:10px;background:color-mix(in srgb,var(--maj) 10%,var(--card));font-size:14px}
 .warn{color:var(--pro);font-weight:500}
 .kpi{font-size:28px;font-weight:800;margin:0}
@@ -385,7 +386,20 @@ function dayPlan(d){
  const rP=Math.max(0,tg.p-sm.p),rC=Math.max(0,tg.c-sm.c);
  const sh={pdj:[.25,.3],dej:[.375,.35],din:[.375,.35]};
  const meals=SLOTS.map(([s])=>{const r=RB[pickOf(d,s)];const m=scaleMehdi(r,rP*sh[s][0],rC*sh[s][1]);return{s,r,m,so:r.i.map(([k,q])=>[k,q]),mm:sum(m),sm:sum(r.i)}});
- const tot=meals.reduce((a,x)=>({p:a.p+x.mm.p,c:a.c+x.mm.c,f:a.f+x.mm.f,k:a.k+x.mm.k}),{...sm});
+ const total=()=>meals.reduce((a,x)=>({p:a.p+x.mm.p,c:a.c+x.mm.c,f:a.f+x.mm.f,k:a.k+x.mm.k}),{...sm});
+ /* plafond : la journée de Mehdi ne dépasse jamais l'objectif calorique.
+    On réduit d'abord les féculents, puis les extras (huile, fromage, noix, fruits secs), jamais les protéines ni les légumes. */
+ const shrink=test=>{for(let n=0;n<4;n++){const T=total(),E=T.k-tg.kcal;if(E<=0)return;
+  let C=0;meals.forEach(x=>x.m.forEach(([k,q])=>{if(test(k))C+=mac(k,q).k}));if(C<1)return;
+  const f=Math.max(n<3?.3:0,(C-E*1.04)/C);
+  meals.forEach(x=>{x.m=x.m.map(([k,q])=>[k,test(k)?(f===0?0:rnd(k,q*f)):q]).filter(([,q])=>q>0);x.mm=sum(x.m)})}};
+ shrink(k=>ING[k][3]==='c');
+ shrink(k=>ING[k][3]==='o'&&ING[k][1]!=='Légumes'&&ING[k][1]!=='Fruits'||k==='dattes'||k==='banane');
+ /* finition : on retire 5 à 10 g de l'élément le plus calorique réductible jusqu'à passer sous l'objectif */
+ for(let n=0;n<120&&total().k>tg.kcal;n++){let best=null;
+  meals.forEach(x=>x.m.forEach((it,j)=>{const[k,q]=it,g=ING[k];if(g[2]==='pc'||g[1]==='Légumes'||g[3]==='p')return;const st=q>=100?10:5;if(q-st<5)return;const v=mac(k,st).k;if(!best||v>best.v)best={x,j,st,v}}));
+  if(!best)break;best.x.m[best.j]=[best.x.m[best.j][0],best.x.m[best.j][1]-best.st];best.x.mm=sum(best.x.m)}
+ const tot=total();
  return{t,tg,sn,sm,meals,tot};
 }
 const qtxt=(k,q)=>{const g=ING[k];if(g[2]==='pc')return String(q).replace('.',',')+(k==='oeuf'?(q>1?' œufs':' œuf'):'');const s=q+(g[2]==='ml'?' ml':' g');return g[8]?s+' cru (≈ '+Math.round(q*g[8]/10)*10+' g cuit)':s};
@@ -399,7 +413,11 @@ function mealBlock(d,x,detail){
  const rows=x.m.map(([k,q],j)=>`<tr><td>${esc(ING[k][0])}</td><td class="n">${qshort(k,q)}</td><td class="n">${qshort(k,x.so[j][1])}</td></tr>`).join('');
  return `<div class="meal"><label class="ml" for="pk-${key(d)}-${x.s}">${lab}</label>
  <select class="pick" id="pk-${key(d)}-${x.s}" data-d="${key(d)}" data-s="${x.s}">${opts(x.s,x.r.id)}</select>
- ${detail?`<table class="qt"><thead><tr><th>Ingrédient</th><th>Mehdi</th><th>Sofia</th></tr></thead><tbody>${rows}</tbody></table><p class="mm"><b>Mehdi</b> ${mline(x.mm)}<br><b>Sofia</b> ${mline(x.sm)}</p><p class="note">${esc(x.r.h)}</p>`:`<p class="mm">Mehdi : ${mline(x.mm)}</p>`}</div>`;
+ ${detail?`<table class="qt"><thead><tr><th>Ingrédient</th><th>Mehdi</th><th>Sofia</th></tr></thead><tbody>${rows}</tbody></table><p class="mm"><b>Mehdi</b> ${mline(x.mm)}</p><p class="note">${esc(x.r.h)}</p>`:`<p class="mm">Mehdi : ${mline(x.mm)}</p>`}</div>`;
+}
+function dayTot(pl){
+ const g=pl.tot,t=pl.tg,ok=g.k<=t.kcal;
+ return `<div class="dtot${ok?'':' over'}"><span>Total du jour de Mehdi, collation comprise</span><b>${fmt(g.k)} / ${fmt(t.kcal)} kcal</b><span class="mm" style="margin:0">P ${fmt(g.p)} g · G ${fmt(g.c)} g · L ${fmt(g.f)} g${ok?'':' · objectif dépassé'}</span></div>`;
 }
 function totBox(pl){
  const g=pl.tot,t=pl.tg,gap=t.p-g.p;
@@ -431,6 +449,7 @@ function renderWeek(){
  $('#weekDays').innerHTML=wdays().map((d,i)=>{const pl=dayPlan(d);return `<div class="card day${key(d)===key(today)?' now':''}"><div class="row" style="justify-content:space-between"><h3>${DAYS[i]} ${d.getDate()}</h3><select class="tsel" data-i="${i}" aria-label="Type de journée ${DAYS[i]}">${Object.entries(TY).map(([k,v])=>`<option value="${k}"${k===pl.t?' selected':''}>${v.n}</option>`).join('')}</select></div>
  <p class="note">${fmt(pl.tg.kcal)} kcal · P ${pl.tg.p} g · G ${pl.tg.c} g · ${esc(TY[pl.t].around)}</p>
  ${pl.meals.map(x=>mealBlock(d,x,false)).join('')}
+ ${dayTot(pl)}
  <details><summary>Quantités Mehdi et Sofia</summary>${pl.meals.map(x=>`<p class="ml">${SLOTS.find(s=>s[0]===x.s)[1]} : ${esc(x.r.n)}</p><table class="qt"><tbody>${x.m.map(([k,q],j)=>`<tr><td>${esc(ING[k][0])}</td><td class="n">${qshort(k,q)}</td><td class="n">${qshort(k,x.so[j][1])}</td></tr>`).join('')}</tbody></table>`).join('')}${totBox(pl)}</details></div>`}).join('');
 }
 let pp=ls.get('ppl2',2);
