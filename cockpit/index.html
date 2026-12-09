@@ -1,0 +1,1319 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RUN COCKPIT | Road to Marrakech</title>
+<meta name="theme-color" content="#153c32">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Run Cockpit">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23153c32'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle'%3E🏃%3C/text%3E%3C/svg%3E">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../config.js"></script>
+<style>
+:root{--ink:#18342b;--ink2:#537064;--muted:#62796c;--bg:#f3f5f1;--card:#fff;--line:#dce5de;--soft:#f4f7f3;--brand:#153c32;--green:#2d6a4f;--green2:#40916c;--mint:#a5e9ac;--warn:#b7791f;--warnbg:#fff2d9;--bad:#b23b3b;--badbg:#fde8e6;--goodbg:#e4f3e7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:auto;padding:20px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid #d2ddd5;border-radius:12px;padding:10px 14px;background:#fff}
+button:hover{border-color:var(--green2)}
+button.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+button.ghost{background:transparent}
+button.danger{color:var(--bad);border-color:#efc9c5}
+:focus-visible{outline:3px solid var(--green2);outline-offset:2px}
+label{display:block;font-size:13px;font-weight:650;color:var(--ink2);margin:12px 0 5px}
+input:not([type=checkbox]),select,textarea{width:100%;border:1px solid #cddbd1;border-radius:9px;padding:10px;background:#f9fbf9}
+textarea{min-height:90px;resize:vertical}
+h1,h2,h3{margin:0}
+h2{font-size:22px;margin-bottom:12px}
+h3{font-size:16px;margin-bottom:8px}
+.muted{color:var(--muted);font-size:13px}
+.small{font-size:13px}
+
+/* header */
+header{background:var(--brand);color:#fff;border-radius:24px;padding:26px 28px;display:grid;grid-template-columns:1.4fr 1fr;gap:20px;align-items:center}
+header small{letter-spacing:1.5px;color:#9cbbab;font-size:12px}
+header h1{font-size:clamp(30px,5vw,52px);line-height:1.05;margin:6px 0}
+header h1 span{color:var(--mint)}
+.countdown{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.countdown div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:10px 4px}
+.countdown b{display:block;font-size:clamp(24px,4vw,38px);font-variant-numeric:tabular-nums}
+.countdown small{letter-spacing:.5px;font-size:11px}
+.race-line{margin-top:10px;font-size:13px;color:#cfe3d7;text-align:center}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:14px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.kpi small{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.kpi b{display:block;font-size:26px;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12px;color:var(--muted)}
+.alert{padding:14px 16px;border-radius:12px;margin:12px 0;display:flex;gap:10px;align-items:flex-start}
+.alert.warn{background:var(--warnbg);color:#795310}
+.alert.bad{background:var(--badbg);color:#8a2a2a}
+.alert.good{background:var(--goodbg);color:#1e5a3d}
+
+/* tabs */
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
+nav.tabs button{border-radius:30px;padding:9px 16px;font-weight:600}
+nav.tabs button[aria-selected=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
+.tab{display:none}.tab.on{display:block}
+
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.layout{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+.stack>*+*{margin-top:16px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.fields.three{grid-template-columns:repeat(3,1fr)}
+.fields.four{grid-template-columns:repeat(4,1fr)}
+.badge{display:inline-block;background:#e6eee7;border-radius:20px;padding:5px 12px;font-size:13px;font-weight:600}
+.badge.phase{background:var(--goodbg);color:var(--green)}
+.section-title{font-size:12px;text-transform:uppercase;letter-spacing:1.4px;color:#587465;margin:22px 0 8px;font-weight:750}
+.log{background:#edf4ee;padding:12px 14px;border-radius:12px;margin-top:12px}
+.tips{padding:12px 14px;background:#eaf4ed;border-radius:12px}
+.tips ul{padding-left:20px;margin:4px 0}
+.session-block{background:var(--soft);border:1px solid #e1eae1;border-radius:12px;margin:10px 0;padding:12px}
+.session-block summary{cursor:pointer;font-weight:700}
+.session-block pre{white-space:pre-wrap;font:14px/1.6 system-ui;margin:10px 0 0;overflow-wrap:anywhere}
+.post{border-top:1px solid var(--line);margin-top:22px;padding-top:6px}
+.check{display:flex;align-items:center;gap:10px;font-size:15px;padding:6px 0;font-weight:400;color:var(--ink);margin:0}
+.check input{accent-color:var(--green2);width:19px;height:19px;flex:none}
+.progress{height:7px;background:var(--line);border-radius:8px;overflow:hidden;margin:6px 0 10px}
+.progress div{height:100%;background:var(--green2);transition:width .2s}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+
+/* week */
+.weekbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.weekbar .nav{display:flex;gap:6px;align-items:center}
+.weekstrip{display:flex;gap:4px;flex-wrap:wrap}
+.weekstrip button{padding:6px 10px;font-size:13px;border-radius:20px}
+.weekstrip button.on{background:var(--brand);color:#fff}
+.weekstrip button.now{border-color:var(--green2);border-width:2px}
+.week-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.week-card{text-align:left;min-height:150px;border-top:4px solid var(--green2);display:flex;flex-direction:column;gap:5px;padding:10px;overflow-wrap:anywhere;border-radius:12px}
+.week-card.s-attente{border-top-color:#d69e42}
+.week-card.s-repos{border-top-color:#b9c6bd}
+.week-card.s-realisee{border-top-color:var(--green);background:#f2f9f4}
+.week-card.s-annulee,.week-card.s-reportee{border-top-color:#c86b6b}
+.week-card.s-import{border-top-style:dashed;border-top-color:#b9c6bd}
+.week-card.active{background:var(--goodbg);outline:2px solid var(--green2)}
+.week-card.race{border-top-color:#e0a100;background:#fff8e1}
+.week-card.today small:first-child::after{content:" · aujourd'hui";color:var(--green2);font-weight:700}
+.week-card small{font-size:12px;color:#527164}
+.week-card strong{font-size:14px;line-height:1.25}
+.week-card .slot{font-size:12px;font-weight:700;color:#315d48}
+.week-card .tag{font-size:12px;color:#795310}
+.week-card .pain{font-size:12px;font-weight:700}
+.weektot{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:14px}
+.weektot b{font-variant-numeric:tabular-nums}
+
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:700}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.cur td{background:#f2f9f4}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
+
+/* charts */
+.chart{position:relative}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart .grid line{stroke:#e6ece7;stroke-width:1}
+.chart text{font-size:11px;fill:#62796c}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--ink2);margin:4px 0 8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.tooltip{position:absolute;pointer-events:none;background:#153c32;color:#fff;border-radius:8px;padding:7px 10px;font-size:12px;white-space:nowrap;transform:translate(-50%,-110%);opacity:0;transition:opacity .1s;z-index:3}
+
+/* knee */
+.light{display:flex;gap:14px;align-items:center;padding:16px;border-radius:16px}
+.light .dot{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px}
+.light.good{background:var(--goodbg)}.light.good .dot{background:var(--green)}
+.light.warn{background:var(--warnbg)}.light.warn .dot{background:var(--warn)}
+.light.bad{background:var(--badbg)}.light.bad .dot{background:var(--bad)}
+.light.none{background:var(--soft)}.light.none .dot{background:#9aa9a0}
+.ladder{counter-reset:step;list-style:none;padding:0;margin:0}
+.ladder li{display:grid;grid-template-columns:28px 1fr 130px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.ladder li::before{counter-increment:step;content:counter(step);width:26px;height:26px;border-radius:50%;background:#e6eee7;display:grid;place-items:center;font-size:13px;font-weight:700}
+.ladder li.done::before{background:var(--green);color:#fff;content:"✓"}
+.ladder li .check{padding:0}
+.ladder li input[type=date]{padding:6px;font-size:13px}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.rules div{border-radius:12px;padding:12px;font-size:14px}
+.rules .g{background:var(--goodbg)}.rules .w{background:var(--warnbg)}.rules .b{background:var(--badbg)}
+.rules b{display:block;margin-bottom:4px}
+
+/* race */
+.pace-out{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.pace-out div{background:var(--soft);border-radius:12px;padding:12px;text-align:center}
+.pace-out b{display:block;font-size:26px;font-variant-numeric:tabular-nums}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chips button{padding:6px 12px;font-size:13px;border-radius:20px}
+.cols4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.box{background:var(--soft);border:1px solid #e1eae1;border-radius:14px;padding:14px}
+.box h3 small{font-weight:500;color:var(--muted)}
+.drop{border:2px dashed #b9cbbf;border-radius:14px;padding:18px;text-align:center;background:#f9fbf9}
+.drop.over{background:var(--goodbg);border-color:var(--green2)}
+#login{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:#153c32}
+#login[hidden]{display:none}
+#login form{background:#fff;border-radius:16px;padding:24px;width:min(100%,380px);display:grid;gap:10px}
+#syncLine{font-size:12px;color:#62796c;margin:6px 0 0}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--brand);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.on{opacity:1}
+ol.steps{padding-left:20px}ol.steps li{margin:6px 0}
+code{background:#eef3ef;padding:1px 6px;border-radius:6px;font-size:13px}
+
+.tmr{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:14px}
+.tmr .box b{display:block}
+.wo{display:flex;flex-direction:column;gap:6px}
+.wo .rep{border-left:3px solid #8fa598;padding-left:10px;margin:4px 0}
+.wo .rep>small{font-weight:700;color:var(--ink2)}
+.wo .st{display:grid;grid-template-columns:70px 1fr;gap:10px;align-items:center;background:var(--soft);border-radius:10px;padding:8px 10px}
+.wo .st .z{border-radius:8px;padding:6px 4px;text-align:center;font-weight:800;font-size:13px;color:#18342b}
+.wo .st small{display:block;color:var(--muted)}
+.wobar{display:flex;height:22px;border-radius:6px;overflow:hidden;gap:1px;margin:6px 0 10px;background:#fff}
+.wobar span{display:block;height:100%}
+.guide{background:#fff8e1;border:1px solid #f1dfa6;border-radius:12px;padding:12px 14px;margin-top:10px}
+.guide h3{font-size:15px}
+.guide ol,.guide ul{padding-left:20px;margin:6px 0}.guide li{margin:4px 0}
+@media(max-width:900px){.tmr{grid-template-columns:1fr}}
+@media(max-width:900px){header{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.layout,.cols2,.cols3{grid-template-columns:1fr}.week-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.cols4{grid-template-columns:1fr 1fr}.rules{grid-template-columns:1fr}}
+@media(max-width:560px){nav.tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}nav.tabs button{flex:none;padding:8px 12px}main{padding:10px}.week-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.fields,.fields.three,.fields.four{grid-template-columns:1fr}.panel{padding:14px}.ladder li{grid-template-columns:28px 1fr}.ladder li input[type=date]{grid-column:2}.pace-out{grid-template-columns:1fr}}
+@media print{nav.tabs,.actions,.weekbar .nav,button{display:none!important}.tab{display:block!important;page-break-before:always}body{background:#fff}}
+</style>
+</head>
+<body>
+<div id="login" hidden><form id="loginForm">
+  <h2>Run Cockpit</h2>
+  <p class="muted" style="margin:0">Même mot de passe que la Cuisine du semi. Tes séances et ta gêne au genou se synchronisent entre ton PC et ton téléphone.</p>
+  <label for="pw">Mot de passe</label>
+  <input type="password" id="pw" autocomplete="current-password" required>
+  <button class="primary">Entrer</button>
+  <p class="muted" id="loginMsg" style="color:#b23b3b;min-height:1.2em;margin:0"></p>
+</form></div>
+<main>
+<header>
+  <div>
+    <small id="heroSub">MEHDI · ROAD TO MARRAKECH</small>
+    <h1>RUN COCKPIT<span>.</span> v2</h1>
+    <div style="font-size:12px;color:#9cbbab" id="verLine">Version 6</div>
+    <div>Semi-marathon international de Marrakech · 21,1 km</div>
+    <div class="muted" style="color:#9cbbab;margin-top:6px" id="heroPhase"></div>
+  </div>
+  <div>
+    <div class="countdown" aria-live="off">
+      <div><b id="cdD">–</b><small>JOURS</small></div>
+      <div><b id="cdH">–</b><small>HEURES</small></div>
+      <div><b id="cdM">–</b><small>MIN</small></div>
+      <div><b id="cdS">–</b><small>SEC</small></div>
+    </div>
+    <div class="race-line">Départ du semi : dimanche 31 janvier 2027 à 08:30 (heure du Maroc)</div>
+  </div>
+</header>
+
+<p id="syncLine"></p>
+<div class="kpis" id="kpis"></div>
+<div id="alertBox"></div>
+
+<nav class="tabs" role="tablist" id="tabs">
+  <button role="tab" data-tab="week" aria-selected="true">📅 Ma semaine</button>
+  <button role="tab" data-tab="season" aria-selected="false">🗺️ Saison</button>
+  <button role="tab" data-tab="knee" aria-selected="false">🦵 Genou</button>
+  <button role="tab" data-tab="race" aria-selected="false">🏁 Jour J</button>
+  <button role="tab" data-tab="data" aria-selected="false">🔄 Nolio & données</button>
+</nav>
+
+<!-- ============ SEMAINE ============ -->
+<section class="tab on" id="tab-week">
+  <div class="panel">
+    <div class="weekbar">
+      <div>
+        <h2 id="weekTitle" style="margin:0"></h2>
+        <span class="badge phase" id="weekPhase"></span>
+      </div>
+      <div class="nav">
+        <button id="prevW" aria-label="Semaine précédente">◀</button>
+        <button id="todayW">Aujourd'hui</button>
+        <button id="quickSync" title="Récupérer le nouveau programme de Mounir">🔄 Nolio</button>
+        <button id="nextW" aria-label="Semaine suivante">▶</button>
+      </div>
+    </div>
+    <div class="weekstrip" id="weekStrip"></div>
+    <div class="actions" style="margin-top:12px">
+      <button class="primary" id="planWeek">🪄 Organiser ma semaine (lieux, horaires, douches)</button>
+      <details class="session-block" style="margin:0;flex:1;min-width:260px"><summary>⚙️ Mes créneaux habituels</summary>
+        <p class="muted">Le créneau par défaut de chaque jour. « Organiser ma semaine » s'en sert pour choisir le lieu et l'heure.</p>
+        <div class="fields four" id="slotPrefs"></div>
+      </details>
+    </div>
+    <div class="muted" id="weekFocus" style="margin:10px 0"></div>
+    <div class="week-grid" id="weekGrid"></div>
+    <div class="weektot" id="weekTot"></div>
+  </div>
+
+  <section class="panel" id="tomorrow" style="margin-top:16px"></section>
+
+  <div class="layout" style="margin-top:16px">
+    <section class="panel">
+      <span class="badge" id="dayBadge"></span>
+      <label for="f-session">Séance</label>
+      <input id="f-session" placeholder="Ex. Footing Z2 45'">
+      <div class="fields three">
+        <div><label for="f-km">Distance prévue (km)</label><input id="f-km" type="number" min="0" step=".01"></div>
+        <div><label for="f-min">Durée prévue (min)</label><input id="f-min" type="number" min="0"></div>
+        <div><label for="f-type">Type</label><select id="f-type"></select></div>
+      </div>
+
+      <div class="section-title">01 · Organisation avant la séance</div>
+      <div class="fields">
+        <div><label for="f-slot">Créneau</label><select id="f-slot"></select></div>
+        <div><label for="f-time">Heure de départ</label><input id="f-time"></div>
+        <div><label for="f-place">Lieu</label><select id="f-place"></select></div>
+        <div><label for="f-status">Statut</label><select id="f-status"></select></div>
+        <div><label for="f-backup">Plan B logistique</label><input id="f-backup"></div>
+      </div>
+      <div class="log" id="logi"></div>
+
+      <div class="section-title">02 · Programme détaillé de Mounir</div>
+      <p class="muted" id="progSrc"></p>
+      <div id="program"></div>
+      <details class="session-block"><summary>✏️ Modifier / coller le programme du jour</summary>
+        <textarea id="f-program" style="margin-top:10px;min-height:140px" placeholder="Colle ici le détail de la séance (Nolio / Google Agenda)"></textarea>
+      </details>
+
+      <div class="section-title">03 · Comment faire cette séance, pas à pas</div>
+      <div id="howto"></div>
+
+      <div class="section-title">04 · Conseils pratiques</div>
+      <div class="tips" id="tips"></div>
+
+      <div class="post">
+        <div class="section-title">05 · Bilan après la séance</div>
+        <div class="fields four">
+          <div><label for="f-actual">Distance réalisée (km)</label><input id="f-actual" type="number" min="0" step=".01"></div>
+          <div><label for="f-actualMin">Durée réalisée (min)</label><input id="f-actualMin" type="number" min="0"></div>
+          <div><label for="f-rpe">Effort perçu (0–10)</label><input id="f-rpe" type="number" min="0" max="10"></div>
+          <div><label for="f-feeling">Sensations</label><select id="f-feeling"><option value="">À renseigner</option><option>Très bonnes</option><option>Bonnes</option><option>Moyennes</option><option>Difficiles</option></select></div>
+        </div>
+        <div class="fields">
+          <div><label for="f-pain">Gêne genou pendant (0–10)</label><input id="f-pain" type="number" min="0" max="10"></div>
+          <div><label for="f-painNext">Gêne genou le lendemain matin (0–10)</label><input id="f-painNext" type="number" min="0" max="10"></div>
+        </div>
+        <label for="f-notes">Notes / retour au coach</label>
+        <textarea id="f-notes"></textarea>
+        <div class="actions">
+          <button class="primary" id="markDone">✓ Marquer réalisée</button>
+          <button id="copyCoach">📋 Copier le bilan pour Mounir</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="stack">
+      <section class="panel">
+        <h2>Checklist avant départ</h2>
+        <p class="muted" id="bagCount"></p>
+        <div class="progress"><div id="bagBar"></div></div>
+        <div id="bag"></div>
+      </section>
+      <section class="panel">
+        <h2>Mes règles de lieux</h2>
+        <p class="small">☀️ <b>Matin (semaine)</b> : Aïn Diab. Voiture devant chez ton frère, douche chez lui ou Smart Fit après un peu de muscu.</p>
+        <p class="small">🕛 <b>Midi</b> : Almaz (testé ✓), sinon Anfa Park. Douche chez la grand-mère de Sofia (tout près).</p>
+        <p class="small">🌙 <b>Après-midi / soir</b> : Dar Bouazza, sur la côte près de chez toi. Douche à la maison.</p>
+        <p class="small">🏖️ <b>Week-end</b> : Dar Bouazza (il y a du monde), ou Aïn Diab pour changer.</p>
+        <p class="small">⚡ <b>VMA / intervalles</b> : le groupe à l'Idéal.</p>
+        <p class="small" style="color:#a04434">⛔ <b>Bouskoura</b> : bannie (cailloux, dénivelé, genou). <br>⚠️ Dar Bouazza en semaine le matin : trop vide, éviter seul.</p>
+      </section>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ SAISON ============ -->
+<section class="tab" id="tab-season">
+  <div class="panel">
+    <h2>La route jusqu'à Marrakech</h2>
+    <p class="muted">8 semaines du 7 décembre au 31 janvier. Les cycles viennent de Nolio ; les séances n'apparaissent qu'une fois publiées par Mounir (chaque semaine). Rien n'est inventé : une semaine vide attend simplement son programme.</p>
+    <h3 style="margin-top:14px">Kilomètres de course par semaine</h3>
+    <div class="legend"><span><i style="background:#fff;border:2px solid #8fa598"></i>Prévu</span><span><i style="background:#2d6a4f"></i>Réalisé</span></div>
+    <div class="chart" id="kmChart"></div>
+    <h3 style="margin-top:20px">Détail par semaine <small class="muted">(clique une ligne pour l'ouvrir)</small></h3>
+    <div style="overflow-x:auto"><table id="seasonTable"></table></div>
+    <p class="muted">Charge = somme (effort perçu × durée réalisée), en unités arbitraires. Une hausse de plus de 10 à 15 % d'une semaine à l'autre en reprise est un signal pour lever le pied.</p>
+  </div>
+</section>
+
+<!-- ============ GENOU ============ -->
+<section class="tab" id="tab-knee">
+  <div class="cols2">
+    <div class="stack">
+      <section class="panel">
+        <h2>État du genou</h2>
+        <div id="kneeLight"></div>
+        <div id="kneeWarn"></div>
+        <label for="alertText">Message d'alerte affiché en haut</label>
+        <textarea id="alertText" style="min-height:70px"></textarea>
+      </section>
+      <section class="panel">
+        <h2>Règle des feux (repère courant)</h2>
+        <div class="rules">
+          <div class="g"><b>0 – 2 / 10</b>Gêne légère, qui ne monte pas pendant la séance et a disparu le lendemain : on continue.</div>
+          <div class="w"><b>3 – 4 / 10</b>On réduit (volume ou intensité), pas d'intensité, on prévient Mounir.</div>
+          <div class="b"><b>≥ 5 / 10</b>Ou boiterie, gonflement, douleur qui augmente : stop course, avis kiné / médecin.</div>
+        </div>
+        <p class="muted">Repère général de reprise, pas un avis médical : le feu vert vient du kiné ou du médecin et de Mounir.</p>
+      </section>
+      <section class="panel">
+        <h2>Mon suivi médical</h2>
+        <div class="fields">
+          <div><label for="k-pro">Kiné / médecin</label><input id="k-pro" placeholder="Nom, téléphone"></div>
+          <div><label for="k-rdv">Prochain rendez-vous</label><input id="k-rdv" type="date"></div>
+        </div>
+        <label for="k-diag">Diagnostic / consignes reçues</label>
+        <textarea id="k-diag" placeholder="Ce qu'a dit le kiné, exercices prescrits, restrictions…"></textarea>
+      </section>
+    </div>
+    <div class="stack">
+      <section class="panel">
+        <h2>Courbe de gêne</h2>
+        <div class="legend"><span><i style="background:#2d6a4f;border-radius:50%"></i>Pendant la séance</span><span><i style="background:#fff;border:2px solid #2d6a4f;border-radius:50%"></i>Lendemain matin</span></div>
+        <div class="chart" id="painChart"></div>
+        <div style="overflow-x:auto;margin-top:10px"><table id="painTable"></table></div>
+      </section>
+      <section class="panel">
+        <h2>Échelle de reprise</h2>
+        <p class="muted">On ne passe à la marche suivante qu'après 2 séances à 0–2/10 et rien le lendemain. Coche et date chaque étape.</p>
+        <ol class="ladder" id="ladder"></ol>
+      </section>
+    </div>
+  </div>
+</section>
+
+<!-- ============ JOUR J ============ -->
+<section class="tab" id="tab-race">
+  <div class="cols2">
+    <section class="panel">
+      <h2>Calculateur d'allure</h2>
+      <label for="r-target">Objectif de temps (h:mm:ss)</label>
+      <input id="r-target" placeholder="2:45:00">
+      <div class="chips" id="targetChips"></div>
+      <div class="pace-out">
+        <div><small class="muted">Allure</small><b id="r-pace">–</b><small class="muted">/km</small></div>
+        <div><small class="muted">Vitesse</small><b id="r-speed">–</b><small class="muted">km/h</small></div>
+        <div><small class="muted">Arrivée vers</small><b id="r-finish">–</b><small class="muted">si départ 08:30</small></div>
+      </div>
+      <p class="muted" id="r-zone"></p>
+      <table id="splits"></table>
+    </section>
+    <section class="panel">
+      <h2>Logistique Marrakech</h2>
+      <div class="fields">
+        <div><label for="r-bib">N° de dossard</label><input id="r-bib"></div>
+        <div><label for="r-sas">Sas de départ</label><input id="r-sas"></div>
+        <div><label for="r-hotel">Hébergement</label><input id="r-hotel" placeholder="Hôtel, riad…"></div>
+        <div><label for="r-trip">Trajet Casa → Marrakech</label><input id="r-trip" placeholder="Train, voiture, horaires"></div>
+        <div><label for="r-pickup">Retrait du dossard</label><input id="r-pickup" placeholder="Lieu, date, horaires"></div>
+        <div><label for="r-crew">Accompagnants / point de rencontre</label><input id="r-crew"></div>
+      </div>
+      <label for="r-fuel">Nutrition et hydratation (déjà testées à l'entraînement)</label>
+      <textarea id="r-fuel" placeholder="Petit-déj, gels, ravitos…"></textarea>
+      <label for="r-strategy">Stratégie de course</label>
+      <textarea id="r-strategy" placeholder="Ex. km 1–5 un peu sous l'allure, 5–18 régulier, finir si ça va"></textarea>
+    </section>
+  </div>
+  <section class="panel" style="margin-top:16px">
+    <h2>Compte à rebours final</h2>
+    <div class="cols4" id="raceLists"></div>
+  </section>
+</section>
+
+<!-- ============ DONNÉES ============ -->
+<section class="tab" id="tab-data">
+  <div class="cols2">
+    <section class="panel">
+      <h2>Importer les séances de Nolio</h2>
+      <p class="small">Nolio publie ton plan sous forme de flux iCal, que Google Agenda lit déjà. Le cockpit lit ce même flux : chaque séance est rangée au bon jour (distance, durée, détail étape par étape), les cycles de Mounir deviennent les phases, et tes événements perso sont ignorés.</p>
+      <ol class="steps small">
+        <li>Récupère le lien iCal de ton agenda Nolio (dans Nolio, la synchronisation calendrier ; c'est le lien que tu as donné à Google Agenda, il commence souvent par <code>webcal://</code> ou <code>https://</code>).</li>
+        <li>Colle-le ici et clique sur Synchroniser. Si ton navigateur bloque, ouvre le lien dans un onglet : un fichier <code>.ics</code> se télécharge, dépose-le dans le cadre.</li>
+      </ol>
+      <div class="fields" style="grid-template-columns:1fr auto;align-items:end"><div><label for="icsUrl">Lien iCal Nolio</label><input id="icsUrl" placeholder="webcal://… ou https://….ics"></div><div><button class="primary" id="icsSync">🔄 Synchroniser</button></div></div>
+      <p class="muted">À refaire quand Mounir met à jour le plan (en général chaque semaine). Tes bilans, lieux et horaires déjà saisis sont conservés.</p>
+      <div class="drop" id="drop">
+        <p style="margin:0 0 10px"><b>Dépose ton fichier .ics ici</b></p>
+        <button class="primary" id="icsBtn">Choisir un fichier .ics</button>
+        <input id="icsFile" type="file" accept=".ics,text/calendar" hidden>
+      </div>
+      <label class="check" style="margin-top:10px"><input type="checkbox" id="icsOverwrite"> Remplacer aussi les séances que j'ai déjà modifiées à la main</label>
+      <p class="muted" id="icsResult"></p>
+      <details class="session-block"><summary>Ou coller le texte d'un événement</summary>
+        <p class="muted">Copie la description d'une séance depuis Google Agenda, choisis le jour et colle-la ici.</p>
+        <div class="fields"><div><label for="pasteDate">Jour</label><input id="pasteDate" type="date" min="2026-12-07" max="2027-01-31"></div><div><label for="pasteTitle">Titre</label><input id="pasteTitle"></div></div>
+        <label for="pasteText">Description</label><textarea id="pasteText"></textarea>
+        <div class="actions"><button id="pasteBtn" class="primary">Ajouter au jour</button></div>
+      </details>
+    </section>
+    <section class="panel">
+      <h2>Sauvegarde</h2>
+      <p class="small">Tout est enregistré dans ce navigateur. Exporte régulièrement pour ne rien perdre (ou pour passer du PC au téléphone).</p>
+      <div class="actions">
+        <button class="primary" id="exportBtn">⬇️ Exporter mes données (.json)</button>
+        <button id="importBtn">⬆️ Importer un fichier .json</button>
+        <input id="importFile" type="file" accept=".json" hidden>
+        <button id="printBtn">🖨️ Imprimer</button>
+      </div>
+      <p class="muted">L'import accepte aussi l'export de l'ancien cockpit (semaine du 7 décembre).</p>
+      <p class="muted" id="lastSave"></p>
+      <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+      <h3>Remise à zéro</h3>
+      <p class="muted">Efface toutes les saisies et revient au programme de départ.</p>
+      <button class="danger" id="resetBtn">Tout réinitialiser</button>
+    </section>
+  </div>
+</section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ================== DONNÉES DE DÉPART ================== */
+const NOLIO_EVENTS = [{"date": "2026-12-07", "title": "[Repos] REPOS", "description": "REPOS\n", "url": "https://www.google.com/calendar/event?eid=X2NjcjY2cGozNmtzamViYjM2b3JqMmI5a2NncWplYmIyNzRvM2ViYjE2Z3EzZWQ5bDZoajZjcDluYzkwNjZkajNjb242dXNqNyBoMWp1YXJwbnZvNWc5MWNtY2RoZm44ZXQ1dDgxbzJvMEBp&ctz=Africa/Casablanca"}, {"date": "2026-12-08", "title": "Circuit Renfo - Bas du Corps (VIDEO)", "description": "Renforcement musculaire - Circuit Renfo - Bas du Corps (VIDEO)\nCommentaire :\nSquat arrière 15 rep Modéré 5/10 récup 30sec 15 rep Modéré 5/10 récup 30sec 15 rep Modéré 5/10 récup 30sec\n\nSquat bulgare 10 rep Facile 3/10 récup 30sec 10 rep Facile 3/10 récup 30sec 10 rep Facile 3/10 récup 30sec\n\n2-\n\nDumbbell Romanian deadlift 10 rep Modéré 5/10 récup 30sec 10 rep Modéré 5/10 récup 30sec 10 rep Modéré 5/10 récup 30sec\n\nRomanian deadlift 10 rep Modéré 5/10 récup 30sec 10 rep Modéré 5/10 récup 30sec 10 rep Modéré 5/10 récup 30sec\n\n  \n\n3-\n\nFente marchée 20 rep récup 30sec 20 rep récup 30sec\n\nFentes overhead aux haltères 15 rep Facile 3/10 récup 30sec 15 rep Facile 3/10 récup 30sec\n\n4-\n\nHip thrust 15 rep récup 30sec 15 rep récup 30sec 15 rep récup 30sec\n\nRelevé de bassin 15 rep récup 30sec 15 rep récup 30sec 15 rep récup 30sec\n\n5-\n\nCopenhagen plank - variante 1 15 rep récup 30sec 15 rep récup 30sec 15 rep récup 30sec 15 rep récup 30sec\n\n6-\n\nExtension mollets 15 rep récup 30sec 15 rep récup 30sec 15 rep récup 30sec\n\n  \n\n7-\n\nGainage 60s récup 5sec Laterale\n\nGainage latéral 60s récup 5sec 60s récup 5sec Une de chaque coté\n\nGainage 60s récup 15sec Laterale\n\nChaise 60s récup 60sec 60s récup 60sec 60s récup 60sec\n\n  \n\n\n", "url": "https://www.google.com/calendar/event?eid=XzZkajNhY2hsNjVnbWFiOW5jb3E2YWI5azZzcW0yYmIxY2tzNmNiYjJjOWlqMmRiMzc0cTY0cGo2YzkwMzZwaGw2OG42dXNqNyBoMWp1YXJwbnZvNWc5MWNtY2RoZm44ZXQ1dDgxbzJvMEBp&ctz=Africa/Casablanca"}, {"date": "2026-12-08", "title": "🏃‍♂️ Relachement + LD", "description": "🏃‍♂️ Relachement + LD\nÀ réaliser le matin \nDurée : 0:48:00\nDistance : 5.35 km\nAllure : 8:58/km\nCommentaire :\n20' @Zone 1 (10:00 - 09:05) min/km - (6.0 - 6.61) km/h - (2000.0 - 2202.64) m Échauffement ​  \n\n25' @Zone 2 (09:05 - 08:20) min/km - (6.61 - 7.2) km/h - (2753.3 - 3001.2) m Corps de séance Touch Lap pour passer aux Allongements\n\n-- 4x  **Allongements** ​\n\n15\" @Zone 6 (06:14 - 05:52) min/km - (9.63 - 10.22) km/h - (40.13 - 42.59) m Corps de séance\n\n30\" @Zone 1 (10:00 - 09:05) min/km - (6.0 - 6.61) km/h - (50.0 - 55.07) m Corps de séance\n\n--\n\nPenses à bien renseigner les champs \"RPE\" et \"Sensation\" sur ta séance réalisée pour avoir des statistiques plus précises\n\n\n", "url": "https://www.google.com/calendar/event?eid=Xzcwb2o2cDFtNjFpNmNiYjM2MWltNmI5azZvcTY2YjlwNzBwamliOW9ja29tNmQxaDZjcm04cGo2YzkwM2djOWpjZ242dXNqNyBoMWp1YXJwbnZvNWc5MWNtY2RoZm44ZXQ1dDgxbzJvMEBp&ctz=Africa/Casablanca"}, {"date": "2026-12-09", "title": "🏃‍♂️ VMA : 6 x 800m r1'30", "description": "🏃‍♂️ VMA : 6 x 800m r1'30\nDurée : 1:13:06\nDistance : 10.087 km\nAllure : 7:15/km\nCommentaire :\n25' @Zone 2 (09:05 - 08:20) min/km - (6.61 - 7.2) km/h - (2753.3 - 3001.2) m Échauffement Monte doucement.\n\n-- 3x\n\n15\" @Zone 7 (05:52 - 05:15) min/km - (10.22 - 11.43) km/h - (42.59 - 47.62) m Corps de séance Ligne droite, relâchée, pas un sprint.\n\n15\" @Zone 1 (10:00 - 09:05) min/km - (6.0 - 6.61) km/h - (25.0 - 27.53) m Repos\n\n--\n\n1' @Zone 1 (10:00 - 09:05) min/km - (6.0 - 6.61) km/h - (100.0 - 110.13) m Trot lent, TouchLap pour lancer la séance.\n\n-- 6x\n\n800m @Zone 7 (05:52 - 05:15) min/km - (10.22 - 11.43) km/h - (04'12 - 04'42) Corps de séance Régulier, RPE 7\n\n1'30 @Zone 1 (10:00 - 09:05) min/km - (6.0 - 6.61) km/h - (150.0 - 165.2) m Repos Trot très lent.\n\n--\n\n10' @Zone 2 (09:05 - 08:20) min/km - (6.61 - 7.2) km/h - (1101.32 - 1200.48) m Récupération Note tes sensations (pieds, jambes).\n\n\n", "url": "https://www.google.com/calendar/event?eid=XzYxaW0yY3BrYzRxbThiYjU2Z282MmI5azYwcm04YmIyNmdyamdiOW02MWozOGNoa2NsaWowZHIzNnAwMzBwYjE2Y242dXNqNyBoMWp1YXJwbnZvNWc5MWNtY2RoZm44ZXQ1dDgxbzJvMEBp&ctz=Africa/Casablanca"}, {"date": "2026-12-10", "title": "Circuit Renfo - Haut du Corps (VIDEO)", "description": "Renforcement musculaire - Circuit Renfo - Haut du Corps (VIDEO)\nDurée : 0:41:43\nCommentaire :\nCircuit de renforcement du haut du corps : dos, poussée, épaules, bras et gainage.  \nChaque exercice a sa vidéo. Respecte la récupération indiquée et garde une exécution propre.  \nPas de barre de traction : remplace la traction par la traction excentrique (3 x 5) ou le tirage horizontal avec élastique (3 x 12).  \nPense à bien renseigner les champs RPE et Sensation sur ta séance réalisée pour avoir des statistiques plus précises.\n\nPompe 12 rep Modéré 5/10 récup 45\" 12 rep Modéré 5/10 récup 45\" 12 rep Modéré 5/10 récup 45\"\n\nBand Pallof press 20 rep récup 30\" 20 rep récup 30\" 20 rep récup 30\" 10 répétitions par côté\n\nDips chaise 12 rep Modéré 4/10 récup 30\" 12 rep Modéré 4/10 récup 30\" 12 rep Modéré 4/10 récup 30\"\n\nTirage bûcheron 20 rep Modéré 5/10 récup 45\" 20 rep Modéré 5/10 récup 45\" 20 rep Modéré 5/10 récup 45\" 10 répétitions par côté\n\nDéveloppé militaire strict aux haltères 10 rep Modéré 5/10 récup 45\" 10 rep Modéré 5/10 récup 45\" 10 rep Modéré 5/10 récup 45\"\n\nY raise 12 rep Facile 3/10 récup 30\" 12 rep Facile 3/10 récup 30\" 12 rep Facile 3/10 récup 30\"\n\nDeadbug 16 rep récup 30\" 16 rep récup 30\" 16 rep récup 30\" 8 répétitions par côté, mouvement lent\n\nGainage latéral 1'20 récup 15\" 1'20 récup 15\" 40 secondes de chaque côté\n\nGainage 45\" récup 15\" 45\" récup 15\" 45\" récup 15\"\n\nSuperman dynamique 12 rep récup 30\" 12 rep récup 30\" 12 rep récup 30\"\n\nTraction stricte 8 rep Modéré 5/10 récup 1' 8 rep Modéré 5/10 récup 1' 8 rep Modéré 5/10 récup 1'\n\n\n", "url": "https://www.google.com/calendar/event?eid=X2NwaTM2ZDlsNmxoMzJiOWhjb3FtYWI5azYwcjZjYmIxNmxpM2NiOWw3NHFtY2NiNDYxajNhcDFnNjEwNmNwMWo2a242dXNqNyBoMWp1YXJwbnZvNWc5MWNtY2RoZm44ZXQ1dDgxbzJvMEBp&ctz=Africa/Casablanca"}, {"date": "2026-12-11", "title": "🏃‍♂️ Les côtes 3x20\" + 3x30\" + 3x40\" +3x20\"", "description": "🏃‍♂️ Les côtes 3x20\" + 3x30\" + 3x40\" +3x20\"\nÀ réaliser le matin \nDurée : 1:19:30\nDistance : 9.336 km\nAllure : 8:31/km\nCommentaire :\nSéance côtes avec Récupération active :  \n  \nAllongements  \n  \n--  \n  \nPense à bien renseigner les champs \"RPE\" et \"Sensation\" sur ta séance réalisée pour avoir des statistiques plus précises\n\n45' @Zone 2 (09:05 - 08:20) min/km - (4955.95 - 5402.16) m Échauffement\n\n-- 3x\n\n15\" @Zone 7 (05:52 - 05:15) min/km - (42.59 - 47.62) m Corps de séance\n\n15\" @Zone 1 (10:00 - 09:05) min/km - (25.0 - 27.53) m Récupération\n\n--\n\n30\" @Zone 1 (10:00 - 09:05) min/km - (50.0 - 55.07) m Récupération\n\n-- 3x\n\n20\" @Zone 6 (06:14 - 05:52) min/km - (53.5 - 56.79) m Rampe montante\n\n1' @Zone 1 (10:00 - 09:05) min/km - (100.0 - 110.13) m Récupération\n\n--\n\n-- 3x\n\n30\" @Zone 6 (06:14 - 05:52) min/km - (80.26 - 85.18) m Rampe montante\n\n1' @Zone 1 (10:00 - 09:05) min/km - (100.0 - 110.13) m Récupération\n\n--\n\n-- 3x\n\n40\" @Zone 6 (06:14 - 05:52) min/km - (107.01 - 113.57) m Rampe montante\n\n1' @Zone 1 (10:00 - 09:05) min/km - (100.0 - 110.13) m Récupération\n\n--\n\n-- 3x\n\n20\" @Zone 6 (06:14 - 05:52) min/km - (53.5 - 56.79) m Rampe montante\n\n1' @Zone 1 (10:00 - 09:05) min/km - (100.0 - 110.13) m Récupération\n\n--\n\n15' @Zone 2 (09:05 - 08:20) min/km - (1651.98 - 1800.72) m Récupération Retour au calme\n\n\n", "url": "https://www.google.com/calendar/event?eid=XzZjczYycDFqYzRwM2FiOWg2c3AzMmI5azcwcGplYjlvY3BoNmFiOWk2dGhqY2NwZzZzcjY4Y2hnYzUwMzZlMzFjZ242dXNqNyBoMWp1YXJwbnZvNWc5MWNtY2RoZm44ZXQ1dDgxbzJvMEBp&ctz=Africa/Casablanca"}, {"date": "2026-12-12", "title": "Circuit Renfo - Stabilité Hanche & Genou (VIDEO)", "description": "Renforcement musculaire - Circuit Renfo - Stabilité Hanche & Genou (VIDEO)\nDurée : 0:34:08\nCommentaire :\nObjectif : stabiliser la hanche, prévenir le syndrome de l'essuie-glace (TFL), éviter l'affaissement du genou et soigner la posture. Environ 30 min,\nrécup 30 s entre séries, sans charge. Jours chargés : exercices 1 à 4 et 7.\n\nDeadbug 20 rep récup 30\" 20 rep récup 30\" 20 rep récup 30\" Bas du dos collé au tapis. Lent, souffle en descendant. 10 de chaque côté.\n\nRelevé de bassin 20 rep récup 30\" 20 rep récup 30\" 20 rep récup 30\" Tiens 5 s en haut, fessiers serrés. Dos neutre, descends lentement.\n\nMarche latérale avec élastique 24 rep récup 30\" 24 rep récup 30\" 24 rep récup 30\" 12 pas de chaque côté. Bassin stable, genoux sortis, tension\nconstante dans l'élastique.\n\nFente latérale 24 rep récup 30\" 24 rep récup 30\" 24 rep récup 30\" 12 de chaque côté. Genou dans l'axe du pied, dos droit. Pousse sur le talon pour\nremonter.\n\nMontée latérale sur banc 20 rep récup 30\" 20 rep récup 30\" 20 rep récup 30\" 10 de chaque côté, sans charge. Genou dans l'axe du pied. Contrôle la\ndescente.\n\nFente avant 24 rep récup 30\" 24 rep récup 30\" 24 rep récup 30\" 12 de chaque jambe. Genou avant dans l'axe du pied, pousse-le vers l'extérieur.\nDescends lentement, dos droit.\n\nGainage latéral 1' récup 30\" 1' récup 30\" 30 s de chaque côté. Hanches hautes, corps aligné.\n\nCopenhagen plank - variante 1 40\" récup 30\" 40\" récup 30\" 20 s de chaque côté. Bassin haut, corps aligné, respire. Stoppe si le pied ou le jambier\nparle.\n\n\n", "url": "https://www.google.com/calendar/event?eid=XzY4cm02YzFuNmNyajhiOWg2NWhqY2I5a2NncDMyYmIyNzBvNmNiOXA2Z3JtMm9obzZvc202ZDM0Y2gwMzRkcjM2MG42dXNqNyBoMWp1YXJwbnZvNWc5MWNtY2RoZm44ZXQ1dDgxbzJvMEBp&ctz=Africa/Casablanca"}, {"date": "2026-12-12", "title": "🏃‍♂️ Echauffement", "description": "🏃‍♂️ Echauffement\nÀ réaliser le matin \nDurée : 0:30:00\nDistance : 3.452 km\nAllure : 8:41/km\nCommentaire :\n​​  \n\n30' @Zone 2 (09:05 - 08:20) min/km - (6.61 - 7.2) km/h - (3303.96 - 3601.44) m Échauffement\n\n\n", "url": "https://www.google.com/calendar/event?eid=X2M4cjNjZHBqY2xnbWNiOW43NHJtY2I5a2M5aDYyYjlwNjRxamliYjM2c3NtNGNqM2M1ajNlY3I1Y2gwNjRkaG02c242dXNqNyBoMWp1YXJwbnZvNWc5MWNtY2RoZm44ZXQ1dDgxbzJvMEBp&ctz=Africa/Casablanca"}, {"date": "2026-12-13", "title": "🏃‍♂️ Tempo Run (Q : 20min) : 2 x 10min r3'", "description": "🏃‍♂️ Tempo Run (Q : 20min) : 2 x 10min r3'\nÀ réaliser le matin \nDurée : 1:16:00\nDistance : 9.243 km\nAllure : 8:13/km\nCommentaire :\n30' @Zone 2 (09:05 - 08:20) min/km - (6.61 - 7.2) km/h - (3303.96 - 3601.44) m Échauffement Warm Up\n\n​--​​\n\n-- 2x\n\n10min @Zone 4 (07:41 - 06:40) min/km - (7.81 - 9.0) km/h - (1302.08 - 1499.25) m Corps de séance\n\n3min @Zone 2 (09:05 - 08:20) min/km - (6.61 - 7.2) km/h - (330.4 - 360.14) m Récupération\n\n--\n\n20' @Zone 2 (09:05 - 08:20) min/km - (6.61 - 7.2) km/h - (2202.64 - 2400.96) m Récupération ​  \n\n\n", "url": "https://www.google.com/calendar/event?eid=XzZkaGowZDFoNjVqNmFiOWw2NWhqZWI5a2NsaWoyYmIyY29vbTJiOWtjaGlqYW9objcwbzMwZGhuNzUwMzZvcGc2Z242dXNqNyBoMWp1YXJwbnZvNWc5MWNtY2RoZm44ZXQ1dDgxbzJvMEBp&ctz=Africa/Casablanca"}];
+const RACE = new Date('2027-01-31T08:30:00+01:00');
+const RACE_DATE = '2027-01-31';
+const START = '2026-12-07';
+const NWEEKS = 8;
+const KEY = 'run-cockpit-marrakech-v2';
+const OLD_KEY = 'run-cockpit-marrakech-2026-12-07';
+const DAYS = ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+const DAYS_LONG = ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
+const MONTHS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const PHASES = [
+  {name:'Résistance + Seuil', focus:"Cycle Nolio Résistance + Seuil. Genou : pas d'intensité avant l'évaluation, renfo sans douleur, terrain plat."},
+  {name:'Résistance + Seuil', focus:'Reprise progressive si le genou est à 0–2/10 : footings Z1–Z2 sur plat, renfo hanche et genou.'},
+  {name:'Résistance + Seuil', focus:'Retour progressif du seuil si Mounir valide. Pas encore de côtes.'},
+  {name:"Semaine d'assimilation", focus:'Semaine plus légère : on absorbe le travail, on dort, on soigne le genou.'},
+  {name:'Spécifique Semi', focus:"Blocs à l'allure semi (Z5–Z6), sortie longue progressive."},
+  {name:'Spécifique Semi', focus:"Blocs à l'allure semi, sortie longue vers 15–17 km, test du ravito."},
+  {name:'Spécifique Semi', focus:'Dernière semaine chargée : répétition générale (tenue, petit-déj, allure).'},
+  {name:'Affûtage + course', focus:'Volume réduit, fraîcheur, sommeil. Dimanche 31 : Marrakech !'}
+];
+const ZONES = {1:'10:00–9:05',2:'9:05–8:20',3:'8:20–7:41',4:'7:41–6:40',5:'6:40–6:14',6:'6:14–5:52',7:'5:52–5:15'};
+const ZCOL = {1:'#cfe3d7',2:'#9fd0b2',3:'#e9d78a',4:'#f0b65a',5:'#e98d4f',6:'#d9623b',7:'#b23b3b'};
+const SLOTS = ['Matin','Midi','Soir','Week-end matin','Repos'];
+const DEFAULT_SLOTS = ['Repos','Midi','Midi','Midi','Midi','Week-end matin','Week-end matin'];
+const TYPES = ['Repos','Footing','Intensité','Côtes','Sortie longue','Renfo','Cross-training','Course'];
+const PLACES = ['À définir','Maison','Aïn Diab','Almaz','Anfa Park','Dar Bouazza','Idéal (groupe)','Smart Fit Almaz','Smart Fit Onomo','Smart Fit (après Aïn Diab)','Marrakech','Bouskoura (bannie)'];
+const STATUSES = ['À importer','Repos','Proposé','Planifiée','En attente','Adaptée','Réalisée','Reportée','Annulée'];
+const LOGISTICS = {
+  'Maison':'À la maison.',
+  'Aïn Diab':'Gare la voiture devant chez ton frère et pars courir sur la corniche. Douche chez lui, ou Smart Fit (un peu de muscu puis douche).',
+  'Almaz':'Parcours déjà testé ✓. Douche chez la grand-mère de Sofia, tout près.',
+  'Anfa Park':'Seule alternative à Almaz le midi. Douche chez la grand-mère de Sofia (tout près).',
+  'Dar Bouazza':'Sur la côte, près de chez toi, douche à la maison. Le week-end il y a du monde ; en semaine le matin c\'est vide, à éviter seul.',
+  'Idéal (groupe)':'Séances VMA et intervalles de ton groupe. Arrive 10 min avant, présente-toi au coach du groupe. Douche : Smart Fit Onomo.',
+  'Smart Fit Almaz':'Vestiaires et douche sur place.',
+  'Smart Fit Onomo':'Vestiaires et douche sur place.',
+  'Smart Fit (après Aïn Diab)':'Muscu légère puis douche sur place.',
+  'Marrakech':'Jour de course : voir l\'onglet Jour J (dossard, hébergement, trajet).',
+  'Bouskoura (bannie)':'À bannir : cailloux et beaucoup de dénivelé. Genou (essuie-glace) revenu dès le km 2 le 8 décembre.'
+};
+const OLD_PLACE = {'Bouskoura (exclue)':'Bouskoura (bannie)','Idéal':'Idéal (groupe)','Centre-ville':'Smart Fit Onomo','Aïn Diab – Résidence Rio':'Aïn Diab'};
+function migratePlaces(){ for(const d of Object.values(S.days)) if(OLD_PLACE[d.place]) d.place=OLD_PLACE[d.place]; }
+const LADDER = [
+  'Évaluation du genou par un kiné ou un médecin',
+  'Marche rapide 30 min sans douleur',
+  'Alternance 10 × (1 min course / 1 min marche), terrain plat',
+  'Footing continu 20 min en Zone 1–2',
+  'Footing 30 à 40 min en Zone 2',
+  'Retour des allongements (4–6 × 15 s)',
+  'Première séance de qualité validée par Mounir (tempo)',
+  'Retour des côtes et de la VMA validé par Mounir',
+  'Sortie longue ≥ 15 km sans gêne'
+];
+const RACE_LISTS = [
+  {t:'J-7', items:['Inscription et dossard confirmés','Hébergement réservé à Marrakech','Trajet Casa → Marrakech prévu','Dernière séance clé validée par Mounir','Objectif de temps réaliste fixé (selon le genou)']},
+  {t:'J-3', items:['Tenue de course complète testée','Chaussures avec 50 à 300 km (pas neuves)','Ongles coupés','Gels / ravitos déjà testés à l\'entraînement','Hydratation soignée, sommeil prioritaire']},
+  {t:'J-1', items:['Retrait du dossard','Épingles ou ceinture porte-dossard','Montre chargée, allure cible programmée','Repas du soir riche en glucides, rien de nouveau','Sac préparé, réveil réglé vers 5:30']},
+  {t:'Jour J', items:['Petit-déjeuner ~3 h avant le départ','Sur la zone de départ vers 7:45','Vieux haut jetable pour l\'attente (matin frais)','Échauffement 10 min très facile + quelques allongements','Partir à l\'allure cible, pas plus vite','Écouter le genou : abandon si douleur ≥ 5/10']}
+];
+const WEEK1_TIPS = [
+  ['Profite du repos pour vérifier le programme et préparer les affaires du lendemain.'],
+  ['Sortie passée : noter la douleur apparue au km 2 et l\'arrêt au km 3.','Bouskoura est exclue provisoirement.'],
+  ['VMA 6 × 800 m remplacée par un footing facile : genou trop douloureux mardi. Les intervalles reviendront quand le genou ira mieux.','Allure vraiment facile : vise 8:20 à 9:00 /km (ta Zone 2). 7:00 /km, c\'est déjà ta Zone 4 : trop rapide pour un jour de reprise.','Terrain plat, boucle courte près de la voiture pour pouvoir rentrer à tout moment.','9 km, c\'est un maximum, pas un objectif : stop à la première douleur côté externe du genou, retour en marchant.','Après la séance : note la gêne pendant et demain matin.'],
+  ['Préparer les haltères, élastique et accès à une barre de traction ; vérifier les alternatives dans le programme.','Garder le créneau 12h30 sous réserve des obligations professionnelles.'],
+  ['Les côtes sont prévues par Mounir, mais restent en attente compte tenu de la récidive.','Ne pas chercher une pente de remplacement tant que la reprise n\'est pas validée.'],
+  ['Si la reprise est validée, choisir un parcours plat, fréquenté et proche de la maison.','Préparer tapis et élastique pour la stabilité.'],
+  ['Le tempo alterne des blocs d\'allure soutenue et de récupération selon Nolio.','Le départ à 06h00 reste le créneau Nolio, sous réserve de validation et de visibilité du parcours.']
+];
+const WEEK1 = [
+  ['Repos',0,0,'Repos','Maison','Repos','','','','Repos'],
+  ['Relâchement + LD / Renfo bas du corps',5.35,48,'Midi','Bouskoura (bannie)','Adaptée',"Bouskoura : terrain plein de cailloux et beaucoup de dénivelé. Gêne au genou (essuie-glace) dès le km 2, continué jusqu'au km 3 sans forcer puis arrêt. Renfo à la salle ensuite : bien passé. Le soir : plus aucune sensation.",'3','','Footing'],
+  ['VMA – 6 × 800 m',10.09,73,'À confirmer','Idéal (groupe)','En attente','Reporter la VMA en attendant l\'évaluation du genou et la validation de Mounir.','','','Intensité'],
+  ['Renforcement haut du corps',0,42,'12:30','Smart Fit Almaz','Proposé','Alternative : Smart Fit Onomo.','','','Renfo'],
+  ['Fractionné en côtes',9.34,80,'Matin','À définir','En attente','Repos ou séance adaptée par Mounir.','','','Côtes'],
+  ['Footing + stabilité hanche et genou',3.45,64,'08:00','Dar Bouazza','En attente','Reprise uniquement si validée. Terrain plat et fréquenté.','','','Footing'],
+  ['Tempo Run – 2 × 10 min',9.24,76,'06:00','Dar Bouazza','En attente','Horaire Nolio conservé ; contenu à revalider.','','','Intensité']
+];
+
+/* ================== OUTILS DATES ================== */
+const D = iso => new Date(iso+'T12:00:00Z');
+const iso = d => d.toISOString().slice(0,10);
+const addDays = (s,n) => { const d=D(s); d.setUTCDate(d.getUTCDate()+n); return iso(d); };
+const dow = s => (D(s).getUTCDay()+6)%7;
+const todayIso = () => { const n=new Date(); return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0'); };
+const weekOf = s => Math.floor((D(s)-D(START))/864e5/7);
+const fmtDay = s => DAYS_LONG[dow(s)]+' '+D(s).getUTCDate()+' '+MONTHS[D(s).getUTCMonth()];
+const MSHORT = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const fmtShort = s => D(s).getUTCDate()+' '+MSHORT[D(s).getUTCMonth()];
+const num = v => { const x=parseFloat(String(v).replace(',','.')); return isFinite(x)?x:0; };
+const has = v => v!==undefined && v!==null && String(v).trim()!=='';
+const $ = id => document.getElementById(id);
+const el = (tag, props={}, ...kids) => { const e=document.createElement(tag); for(const [k,v] of Object.entries(props)){ if(k==='class') e.className=v; else if(k==='text') e.textContent=v; else if(k.startsWith('on')) e[k]=v; else e.setAttribute(k,v);} kids.flat().forEach(k=>k!=null&&e.append(k)); return e; };
+const fmtKm = x => (Math.round(x*10)/10).toLocaleString('fr-FR');
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('on'),2200); }
+
+/* ================== PARSING NOLIO ================== */
+function parseDur(s){ const m=/Durée\s*:\s*(\d+):(\d+):(\d+)/.exec(s||''); return m? Math.round(+m[1]*60 + +m[2] + +m[3]/60) : 0; }
+function parseKm(s){ const m=/Distance\s*:\s*([\d.,]+)\s*km/.exec(s||''); return m? Math.round(num(m[1])*100)/100 : 0; }
+function guessType(t){
+  t=(t||'').toLowerCase();
+  if(/semi|marathon de marrakech|course officielle/.test(t)) return 'Course';
+  if(/repos/.test(t)) return 'Repos';
+  if(/côte|cote/.test(t)) return 'Côtes';
+  if(/vma|tempo|seuil|fraction|interval|allure spé|x\s*\d+\s*m/.test(t)) return 'Intensité';
+  if(/sortie longue|\bsl\b/.test(t)) return 'Sortie longue';
+  if(/renfo|gainage|circuit/.test(t)) return 'Renfo';
+  if(/vélo|velo|natation|elliptique|piscine/.test(t)) return 'Cross-training';
+  return 'Footing';
+}
+const cleanTitle = t => (t||'').replace(/^\s*(🏃‍♂️|🏃|\[Repos\])\s*/u,'').trim();
+
+/* ================== ÉTAT ================== */
+function blankDay(date){ return {date, session:'', km:'', min:'', type:'', time:'', place:'À définir', status:'À importer', backup:'', notes:'', program:[], actual:'', actualMin:'', rpe:'', feeling:'', pain:'', painNext:'', slot:'', bag:{}, edited:false}; }
+function seed(){
+  const days={};
+  for(let i=0;i<NWEEKS*7;i++){ const d=addDays(START,i); days[d]=blankDay(d); }
+  WEEK1.forEach((a,i)=>{ const d=addDays(START,i); Object.assign(days[d],{session:a[0],km:a[1]||'',min:a[2]||'',time:a[3],place:a[4],status:a[5],notes:a[6],actual:a[7],pain:a[8],type:a[9]}); });
+  NOLIO_EVENTS.forEach(e=>{ if(days[e.date]) days[e.date].program.push({title:cleanTitle(e.title),text:e.description||'',src:'Nolio'}); });
+  Object.assign(days[RACE_DATE],{session:'SEMI-MARATHON DE MARRAKECH',km:21.1,min:'',type:'Course',time:'08:30',place:'Marrakech',status:'Planifiée',notes:''});
+  days[addDays(RACE_DATE,-1)].type='Repos';
+  return {v:2, patches:[], days, week:null, alert:"Genou : syndrome de l'essuie-glace revenu le 8 décembre à Bouskoura (km 2). Pas d'intensité ni de côtes avant évaluation et validation de Mounir. Bouskoura bannie.", ladder:{}, slots:DEFAULT_SLOTS.slice(), icsUrl:'', cycles:[], knee:{pro:'',rdv:'',diag:''}, race:{target:'2:11:06',bib:'',sas:'',hotel:'',trip:'',pickup:'',crew:'',fuel:'',strategy:''}, raceCheck:{}, saved:null};
+}
+function migrateOld(arr, st){
+  arr.forEach((a,i)=>{ const d=addDays(START,i); if(!st.days[d]) return; const t=st.days[d];
+    for(const f of ['session','time','place','status','notes','actual','actualMin','rpe','feeling','backup']) if(has(a[f])) t[f]=a[f];
+    t.place=OLD_PLACE[t.place]||t.place;
+    if(i===1 && t.notes==='Arrêt à 3 km, douleur au km 2. Renfo sans gêne.') t.notes=WEEK1[1][6];
+    if(has(a.pain)) t.pain=a.pain;
+    if(a.bag && typeof a.bag==='object' && !Array.isArray(a.bag)) t.bag=a.bag;
+  });
+}
+let S;
+function load(){ load0(); migratePlaces(); applyPatches(); try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch{} }
+function load0(){
+  try{ const x=JSON.parse(localStorage.getItem(KEY)); if(x&&x.v===2&&x.days){ S=seed(); S.patches=[]; mergeState(x); return; } }catch{}
+  S=seed();
+  try{ const o=JSON.parse(localStorage.getItem(OLD_KEY)); if(Array.isArray(o)&&o.length===7){ migrateOld(o,S); setTimeout(()=>toast('Données de l\'ancien cockpit récupérées ✓'),400);} }catch{}
+}
+function mergeState(x){
+  for(const k of ['alert','week','saved']) if(x[k]!==undefined) S[k]=x[k];
+  for(const k of ['ladder','raceCheck']) if(x[k]) S[k]=x[k];
+  for(const k of ['knee','race']) if(x[k]) Object.assign(S[k],x[k]);
+  for(const k of ['slots','icsUrl','cycles','patches']) if(x[k]) S[k]=x[k];
+  for(const [d,v] of Object.entries(x.days||{})) S.days[d]=Object.assign(S.days[d]||blankDay(d), v);
+}
+const WED_PROGRAM = {title:'Footing facile à ton rythme (remplace la VMA)', src:'adapté', text:"Séance adaptée après la douleur au genou de mardi (essuie-glace). Kiné : rien de grave, renforcer dos et jambes, ne pas forcer.\n\n10' @Zone 1 (10:00 - 09:05) min/km Échauffement Marche rapide 3 min puis trot très lent\n\n55' @Zone 2 (09:05 - 08:20) min/km Corps de séance Footing à ton rythme, terrain plat. Stop à la 1re douleur\n\n5' @Zone 1 (10:00 - 09:05) min/km Récupération Retour au calme en marchant\n\nDistance : 9 km maximum (environ 8 km à 8:40 /km). Si la douleur apparaît : on arrête, on rentre en marchant, on note le km."};
+const WED_NOTES = "Message pour Mounir : je ne fais pas la VMA 6 × 800 m. Mardi, douleur forte au genou (essuie-glace) dès le km 2 à Bouskoura. Ma kiné (vue jeudi 3 et lundi 7 décembre) dit que ce n'est rien de grave, mais qu'il faut renforcer dos et jambes et ne pas forcer. Je fais un footing facile à mon rythme, 9 km max, arrêt à la 1re douleur. Je retente les intervalles la semaine prochaine si le genou va mieux. Peux-tu adapter la suite ?";
+const KINE_DIAG = "Kiné vue le jeudi 3 et le lundi 7 décembre : rien de grave. Consignes : renforcer les muscles du dos et des jambes, ne pas forcer. Intervalles en pause tant que le genou n'est pas mieux (à revoir la semaine du 14 décembre).";
+function applyPatches(){
+  S.patches=S.patches||[];
+  if(!S.patches.includes('wed9-easy')){
+    const d=S.days['2026-12-09'];
+    if(d && d.status!=='Réalisée' && !has(d.actual)){
+      Object.assign(d,{session:'Footing facile à ton rythme (VMA reportée)',km:9,min:70,type:'Footing',status:'Adaptée',notes:WED_NOTES,program:[WED_PROGRAM]});
+      if(['À confirmer','Horaire du groupe (à confirmer)'].includes(d.time)||d.place==='Idéal (groupe)'){ d.slot='Midi'; d.place='Almaz'; d.time='12:30'; d.backup='Anfa Park'; }
+    }
+    if(!has(S.knee.diag)) S.knee.diag=KINE_DIAG; else if(!S.knee.diag.includes('7 décembre')) S.knee.diag=KINE_DIAG+'\n\n'+S.knee.diag;
+    S.alert="Genou : essuie-glace très douloureux le 8 décembre (dès le km 2). Kiné : rien de grave, renforcer dos et jambes, ne pas forcer. VMA du 9 décembre remplacée par un footing facile ; intervalles en pause jusqu'à la semaine prochaine si le genou va mieux. Bouskoura bannie.";
+    S.patches.push('wed9-easy');
+  }
+  if(!S.patches.includes('fix-v4')){
+    const t=S.days['2026-12-08']; if(t && String(t.pain)==='0') t.pain='';
+    const w=S.days['2026-12-09']; if(w && w.status!=='Réalisée' && !has(w.actual)) Object.assign(w,{slot:'Midi',place:'Almaz',time:'12:30',backup:'Anfa Park'});
+    const f=S.days['2026-12-11']; if(f && f.status!=='Réalisée' && !has(f.actual)){ f.status='En attente'; if(!/pause/i.test(f.notes)) f.notes=('Côtes en pause (genou) : à remplacer par un footing facile ou du renfo selon Mounir. '+(f.notes||'')).trim(); }
+    const su=S.days['2026-12-13']; if(su && su.status!=='Réalisée' && !has(su.actual)){ su.status='En attente'; if(su.place==='Idéal (groupe)'||/groupe/.test(su.time)) Object.assign(su,{slot:'Week-end matin',place:'Dar Bouazza',time:'08:30',backup:'Aïn Diab'}); if(!/pause/i.test(su.notes)) su.notes=('Tempo en pause (genou) : seulement si mercredi et samedi passent sans douleur et si Mounir valide. '+(su.notes||'')).trim(); }
+    S.patches.push('fix-v3','fix-v4','tue8-pain');
+  }
+  if(!S.patches.includes('nolio-w1-v2')){
+    const NEWW={
+      '2026-12-09':{session:'Relâchement 45 min',km:5,min:45,type:'Footing',slot:'Midi',place:'Almaz',time:'12:30',backup:'Anfa Park',notes:"Nolio prévoyait le matin ; décalé au midi. Vraiment facile, stop à la 1re douleur au genou.",
+        program:[{title:'Relâchement 45 min',src:'Nolio',text:"Séance adaptée par Mounir le 8 décembre (genou).\nDurée : 0:45:00\nDistance : 5 km\n\n20' @Zone 1 (10:00 - 09:05) min/km Échauffement Trot très lent\n\n25' @Zone 2 (09:05 - 08:20) min/km Corps de séance Footing facile, terrain plat"}]},
+      '2026-12-10':{session:'Circuit Dos & Posture + vélo / elliptique 15 min',km:'',min:35,type:'Renfo',
+        program:[{title:'Circuit Renfo - Dos & Posture',src:'Nolio',text:"Renforcement musculaire - Circuit Dos & Posture, environ 20 min, avec élastique, sans impact. Vidéos dans Nolio."},{title:"Vélo / elliptique 15' Z2",src:'Nolio',text:"Cross-training sans impact.\n\n15' @Zone 2 (09:05 - 08:20) min/km Corps de séance Vélo ou elliptique, effort facile"}]},
+      '2026-12-11':{session:'Footing 30 min + Renfo stabilité hanche & genou',km:3.5,min:60,type:'Footing',slot:'Matin',place:'Aïn Diab',time:'07:30',backup:'Renfo et douche à Smart Fit juste après',notes:'',
+        program:[{title:'Échauffement 30 min',src:'Nolio',text:"Durée : 0:30:00\nDistance : 3.5 km\n\n30' @Zone 2 (09:05 - 08:20) min/km Échauffement Footing facile, terrain plat"},{title:'Circuit Renfo - Stabilité Hanche & Genou',src:'Nolio',text:"Renforcement musculaire - anti essuie-glace (TFL), environ 30 min, sans charge. Vidéos dans Nolio."}]},
+      '2026-12-12':{session:'Vélo / elliptique 15 min + Isométrie genou & gainage',km:'',min:45,type:'Cross-training',slot:'Week-end matin',place:'Smart Fit Onomo',time:'10:00',backup:'Smart Fit Almaz',
+        program:[{title:"Vélo / elliptique 15' Z2",src:'Nolio',text:"15' @Zone 2 (09:05 - 08:20) min/km Échauffement Vélo ou elliptique, effort facile"},{title:'Circuit Isométrie Genou & Gainage',src:'Nolio',text:"Renforcement musculaire - isométrie genou et gainage. Règle douleur : 0 à 3/10 maximum. Pas de flexion profonde du genou."}]},
+      '2026-12-13':{session:'Relâchement 1 h',km:6.9,min:60,type:'Footing',slot:'Week-end matin',place:'Dar Bouazza',time:'08:30',backup:'Aïn Diab',notes:'',
+        program:[{title:'Relâchement 1 h',src:'Nolio',text:"Durée : 1:00:00\nDistance : 6.9 km\nAllure : 8:41/km\n\n60' @Zone 2 (09:05 - 08:20) min/km Corps de séance Footing facile et régulier, terrain plat. Stop à la 1re douleur"}]}
+    };
+    for(const [date,v] of Object.entries(NEWW)){ const d=S.days[date]; if(!d || d.status==='Réalisée' || has(d.actual)) continue; Object.assign(d,v,{status:'Planifiée',edited:true}); }
+    S.alert="Mounir a adapté la semaine le 8 décembre à cause du genou : plus de VMA, de côtes ni de tempo. Footings faciles en Zone 2, renfo hanche, genou et dos, vélo ou elliptique. Kiné : rien de grave, renforcer, ne pas forcer. Bouskoura bannie.";
+    S.patches.push('nolio-w1-v2');
+  }
+  if(!S.patches.includes('tue8-pain')){
+    const t=S.days['2026-12-08'];
+    if(t && String(t.pain)==='0') t.pain='';
+    S.patches.push('tue8-pain');
+  }
+}
+function save(){ try{ S.saved=new Date().toISOString(); localStorage.setItem(KEY,JSON.stringify(S)); }catch{ toast('Sauvegarde locale indisponible : exporte tes données.'); } if(typeof syncPush==='function') syncPush(); }
+
+/* ================== CALCULS ================== */
+const allDays = () => Object.values(S.days).sort((a,b)=>a.date<b.date?-1:1);
+const typeOf = d => d.type || guessType(d.session+' '+(d.program[0]?.title||''));
+const isRun = d => !['Repos','Renfo','Cross-training'].includes(typeOf(d));
+function weekStats(w){
+  const ds=allDays().filter(d=>weekOf(d.date)===w);
+  let plan=0,done=0,sessions=0,doneS=0,load=0,painMax=null;
+  ds.forEach(d=>{
+    if(isRun(d)) plan+=num(d.km);
+    done+=num(d.actual);
+    if(typeOf(d)!=='Repos' && (has(d.session)||d.program.length)) sessions++;
+    if(d.status==='Réalisée'||has(d.actual)||has(d.actualMin)) doneS++;
+    load+=num(d.rpe)*num(d.actualMin);
+    for(const p of [d.pain,d.painNext]) if(has(p)) painMax=Math.max(painMax??0,num(p));
+  });
+  return {ds,plan,done,sessions,doneS,load,painMax};
+}
+function painEntries(){ return allDays().filter(d=>has(d.pain)||has(d.painNext)); }
+function kneeLevel(){
+  const e=painEntries(); if(!e.length) return {lvl:'none',val:null,day:null};
+  const last=e[e.length-1]; const v=Math.max(has(last.pain)?num(last.pain):0, has(last.painNext)?num(last.painNext):0);
+  return {lvl: v>=5?'bad':v>=3?'warn':'good', val:v, day:last};
+}
+function phaseName(w){
+  const ws=addDays(START,w*7), we=addDays(ws,6);
+  const c=(S.cycles||[]).find(c=>c.start<=we && c.end>ws && (D(c.end)-D(c.start))/864e5<40);
+  return c? c.name : PHASES[w].name;
+}
+const slotOf = d => d.slot || (S.slots||DEFAULT_SLOTS)[dow(d.date)];
+function curWeek(){ const w=weekOf(todayIso()); return Math.max(0,Math.min(NWEEKS-1,w)); }
+
+/* ================== EN-TÊTE ================== */
+function tick(){
+  let ms=RACE-new Date(); if(ms<0) ms=0;
+  const d=Math.floor(ms/864e5), h=Math.floor(ms/36e5)%24, m=Math.floor(ms/6e4)%60, s=Math.floor(ms/1e3)%60;
+  $('cdD').textContent=d; $('cdH').textContent=String(h).padStart(2,'0'); $('cdM').textContent=String(m).padStart(2,'0'); $('cdS').textContent=String(s).padStart(2,'0');
+}
+function drawHeader(){
+  const w=curWeek();
+  $('heroPhase').textContent='Semaine '+(w+1)+' / '+NWEEKS+' · '+phaseName(w);
+  const tot=allDays().reduce((a,d)=>a+num(d.actual),0);
+  const done=allDays().filter(d=>d.status==='Réalisée'||has(d.actual)).length;
+  const ws=weekStats(w), k=kneeLevel();
+  const daysLeft=Math.max(0,Math.ceil((D(RACE_DATE)-D(todayIso()))/864e5));
+  const kp=[
+    ['Jour J',daysLeft===0?'Aujourd\'hui !':'J-'+daysLeft, Math.ceil(daysLeft/7)+' semaine(s) restantes'],
+    ['Cette semaine',fmtKm(ws.done)+' km','sur '+fmtKm(ws.plan)+' km prévus'],
+    ['Depuis le 7 déc.',fmtKm(tot)+' km',done+' séance(s) réalisée(s)'],
+    ['Genou',k.val===null?'–':k.val+'/10',k.day?'relevé du '+fmtShort(k.day.date):'aucune saisie'],
+    ['Objectif',S.race.target||'–',paceTxt(S.race.target)?paceTxt(S.race.target)+' /km':'à définir']
+  ];
+  $('kpis').replaceChildren(...kp.map(([a,b,c])=>el('div',{class:'kpi'},el('small',{text:a}),el('b',{text:b}),el('span',{text:c}))));
+  const box=$('alertBox'); box.replaceChildren();
+  const cls=k.lvl==='bad'?'bad':k.lvl==='good'?'good':'warn';
+  if(S.alert.trim()) box.append(el('div',{class:'alert '+cls},el('span',{text:cls==='bad'?'⛔':cls==='good'?'🟢':'⚠️'}),el('div',{text:S.alert})));
+}
+
+/* ================== SEMAINE ================== */
+let W=0, sel=null;
+function drawWeek(){
+  const ph=PHASES[W], first=addDays(START,W*7), last=addDays(first,6);
+  $('weekTitle').textContent='Semaine '+(W+1)+' · '+D(first).getUTCDate()+' '+MONTHS[D(first).getUTCMonth()]+' – '+D(last).getUTCDate()+' '+MONTHS[D(last).getUTCMonth()];
+  $('weekPhase').textContent=phaseName(W);
+  const published=[0,1,2,3,4,5,6].some(i=>{ const x=S.days[addDays(first,i)]; return x.date!==RACE_DATE && (x.program.length || (has(x.session)&&x.status!=='À importer')); });
+  $('weekFocus').replaceChildren();
+  if(published) $('weekFocus').append('🎯 Repère : '+ph.focus);
+  else $('weekFocus').append(el('div',{class:'alert warn',style:'margin:0'},el('span',{text:'⏳'}),el('div',{},el('b',{text:'Programme pas encore publié par Mounir. '}),'Il met le plan à jour chaque semaine dans Nolio. Dès qu\'il est en ligne, synchronise pour remplir la semaine. ',el('a',{href:'#',text:'Synchroniser Nolio →',onclick:ev=>{ev.preventDefault();switchTab('data');}}))));
+  $('prevW').disabled=W===0; $('nextW').disabled=W===NWEEKS-1;
+  const cw=weekOf(todayIso());
+  $('weekStrip').replaceChildren(...PHASES.map((p,i)=>el('button',{class:(i===W?'on ':'')+(i===cw?'now':''),text:'S'+(i+1),title:phaseName(i),onclick:()=>{W=i;sel=null;S.week=W;save();drawWeek();}})));
+  const today=todayIso(); $('weekGrid').replaceChildren();
+  if(!sel || weekOf(sel)!==W) sel = (weekOf(today)===W)? today : first;
+  for(let i=0;i<7;i++){
+    const ds=addDays(first,i), d=S.days[ds];
+    const sc={'En attente':'s-attente','Repos':'s-repos','Réalisée':'s-realisee','Annulée':'s-annulee','Reportée':'s-reportee','À importer':'s-import'}[d.status]||'';
+    const title = has(d.session)? d.session : (d.program[0]?.title || (d.status==='À importer'?'À importer de Nolio':'—'));
+    const kmTxt = num(d.km)? fmtKm(num(d.km))+' km · ' : '';
+    const b=el('button',{type:'button',class:'week-card '+sc+(ds===sel?' active':'')+(ds===today?' today':'')+(ds===RACE_DATE?' race':'')});
+    b.append(el('small',{text:DAYS[i]+' '+D(ds).getUTCDate()}), el('strong',{text:(ds===RACE_DATE?'🏁 ':'')+kmTxt+title}));
+    if(has(d.time)) b.append(el('span',{class:'slot',text:d.time}));
+    b.append(el('small',{text:d.place}), el('span',{class:'tag',text:d.status}));
+    const p=Math.max(has(d.pain)?num(d.pain):-1, has(d.painNext)?num(d.painNext):-1);
+    if(p>=0) b.append(el('span',{class:'pain',style:'color:'+(p>=5?'#b23b3b':p>=3?'#b7791f':'#2d6a4f'),text:'🦵 '+p+'/10'}));
+    b.onclick=()=>{sel=ds;drawWeek();};
+    $('weekGrid').append(b);
+  }
+  const st=weekStats(W);
+  $('weekTot').replaceChildren(
+    el('span',{},'Course prévue : ',el('b',{text:fmtKm(st.plan)+' km'})),
+    el('span',{},'Réalisée : ',el('b',{text:fmtKm(st.done)+' km'})),
+    el('span',{},'Séances : ',el('b',{text:st.doneS+' / '+st.sessions})),
+    el('span',{},'Charge : ',el('b',{text:Math.round(st.load)})),
+    el('span',{},'Gêne max : ',el('b',{text:st.painMax===null?'–':st.painMax+'/10'}))
+  );
+  drawTomorrow();
+  drawDay();
+}
+const FIELDS=['session','km','min','type','slot','time','place','status','backup','notes','actual','actualMin','rpe','feeling','pain','painNext'];
+function drawDay(){
+  const d=S.days[sel];
+  $('dayBadge').textContent=fmtDay(sel).replace(/^./,c=>c.toUpperCase())+(sel===RACE_DATE?' · JOUR J 🏁':'');
+  for(const o of $('f-place').options) o.disabled = o.value==='Bouskoura (bannie)' && d.place!=='Bouskoura (bannie)';
+  drawHowto(d);
+  for(const f of FIELDS) $('f-'+f).value = f==='type'? typeOf(d) : f==='slot'? slotOf(d) : (d[f]??'');
+  $('logi').textContent=LOGISTICS[d.place]||'Logistique à définir.';
+  $('program').replaceChildren();
+  if(!d.program.length){ $('progSrc').textContent='Aucun programme pour ce jour. Importe ton agenda Nolio (onglet « Nolio & données ») ou colle le détail ci-dessous.'; }
+  else { $('progSrc').textContent='Prescriptions importées de Nolio. Référence du coach, pas une validation médicale de reprise.'; }
+  d.program.forEach(p=>{ const det=el('details',{class:'session-block'}); det.open=true; det.append(el('summary',{text:p.title||'Séance'}), el('pre',{text:p.text||'—'})); $('program').append(det); });
+  $('f-program').value=d.program.map(p=>(p.title?p.title+'\n':'')+p.text).join('\n\n---\n\n');
+  drawTips(d); drawBag(d);
+}
+function drawTips(d){
+  const t=typeOf(d), k=kneeLevel(), tips=[];
+  const w1=weekOf(d.date)===0? WEEK1_TIPS[dow(d.date)] : null;
+  if(w1) tips.push(...w1);
+  else {
+    if(t==='Repos') tips.push('Profite du repos pour vérifier Nolio et préparer le sac du lendemain.','Sommeil et hydratation : c\'est aussi de l\'entraînement.');
+    if(t==='Footing') tips.push('Reste vraiment en Zone 1–2 (9:05 à 8:20 /km) : tu dois pouvoir parler.','Terrain plat et régulier pendant la reprise.');
+    if(t==='Intensité') tips.push('Séance de qualité : seulement si la reprise est validée par le kiné et Mounir.','Échauffement complet (25–30 min) avant les blocs.');
+    if(t==='Côtes') tips.push('Les côtes chargent fort le genou : à garder pour la fin de la reprise.','Descente en marchant ou trottinant très lentement.');
+    if(t==='Sortie longue') tips.push('Allure facile du début à la fin, teste ton ravito et ta tenue de course.','Ne pas allonger de plus de 10 à 15 % par rapport à la plus longue récente.');
+    if(t==='Renfo') tips.push('Exécution propre et lente, genou dans l\'axe du pied.','Stop sur l\'exercice si le genou dépasse 3/10.');
+    if(t==='Cross-training') tips.push('Vélo, natation ou elliptique pour garder le cardio sans impact.','Durée et intensité équivalentes à un footing facile.');
+    if(t==='Course') tips.push('Rien de nouveau le jour J : tenue, chaussures, petit-déj et gels testés.','Départ prudent, la course commence au km 15.','Voir l\'onglet Jour J pour la checklist complète.');
+  }
+  if(d.place==='Dar Bouazza' && dow(d.date)<5 && (slotOf(d)==='Matin'||/^0?[5-9]/.test(d.time))) tips.unshift('⚠️ Dar Bouazza en semaine le matin : c\'est vide. Préfère Aïn Diab, ou cours avec quelqu\'un.');
+  if(d.place==='Bouskoura (bannie)' && d.status!=='Réalisée' && d.date>='2026-12-09') tips.unshift('⛔ Bouskoura est bannie : choisis un autre lieu.');
+  if(isRun(d) && /^0?[5-6]:|^07:[0-2]/.test(d.time)) tips.push('Il fait encore nuit avant ~7h30 en décembre : frontale et gilet réfléchissant.');
+  if(isRun(d) && /^1[7-9]:|^2\d:/.test(d.time)) tips.push('Le soleil se couche vers 18h : frontale et gilet réfléchissant après 17h45.');
+  if(k.lvl==='bad' && t!=='Repos' && t!=='Renfo') tips.unshift('⛔ Dernière gêne au genou ≥ 5/10 : pas de course avant l\'avis du kiné.');
+  else if(k.lvl==='warn' && ['Intensité','Côtes','Sortie longue'].includes(t)) tips.unshift('⚠️ Genou à 3–4/10 récemment : remplace par un footing court ou du cross-training, et préviens Mounir.');
+  $('tips').replaceChildren(el('ul',{},tips.map(x=>el('li',{text:x}))));
+}
+function equipmentFor(d){
+  const t=typeOf(d);
+  if(t==='Repos') return ['Préparer le sac du lendemain','Vérifier la séance dans Nolio'];
+  if(t==='Course') return ['Dossard + épingles','Tenue de course testée','Chaussures de course','Montre chargée','Gels / ravito','Vieux haut jetable','Pièce d\'identité, téléphone','Vêtements secs pour l\'arrivée'];
+  const e=['Tenue adaptée','Eau','Montre chargée','Téléphone chargé','Serviette','Tenue de rechange'];
+  if(isRun(d)) e.push('Chaussures de running habituelles','Vérifier parcours et éclairage','Vérifier les consignes de reprise avec le coach');
+  if(t==='Renfo' || /renfo/i.test(d.session)) e.push('Élastiques / matériel renfo','Accès salle ou tapis');
+  if(t==='Intensité') e.push('Séance chargée dans la montre');
+  if(d.place==='Idéal (groupe)') e.push('Confirmer l\'horaire du groupe à l\'Idéal','Prévenir le coach du groupe : 1re fois + genou');
+  if(['Idéal (groupe)','Smart Fit Almaz','Smart Fit Onomo','Smart Fit (après Aïn Diab)'].includes(d.place)) e.push('Carte / accès Smart Fit','Cadenas pour le casier');
+  if(d.place==='Aïn Diab') e.push('Prévenir ton frère (voiture + douche)','Carte Smart Fit au cas où');
+  if(['Almaz','Anfa Park'].includes(d.place)) e.push('Prévenir chez la grand-mère de Sofia (douche (tout près))','Tenue du bureau pour se changer');
+  if(d.place==='Dar Bouazza' && dow(d.date)<5 && /^0?[5-9]|matin/i.test(d.time)) e.push('Prévenir quelqu\'un de ton parcours (côte vide le matin)');
+  if(/^0?[5-7]/.test(d.time)||/soir|1[8-9]|2\d/.test(d.time)) e.push('Lampe frontale / gilet réfléchissant');
+  return e;
+}
+function drawBag(d){
+  const eq=equipmentFor(d); if(!d.bag||Array.isArray(d.bag)) d.bag={};
+  const prog=()=>{ const n=eq.filter(t=>d.bag[t]).length; $('bagCount').textContent=n+' / '+eq.length+' éléments prêts'; $('bagBar').style.width=(100*n/eq.length)+'%'; };
+  $('bag').replaceChildren(...eq.map(t=>{ const c=el('input',{type:'checkbox'}); c.checked=!!d.bag[t]; c.onchange=()=>{d.bag[t]=c.checked;save();prog();}; return el('label',{class:'check'},c,t); }));
+  prog();
+}
+function bindDay(){
+  for(const f of FIELDS){
+    $('f-'+f).addEventListener('input',()=>{
+      const d=S.days[sel]; d[f]=$('f-'+f).value; d.edited=true;
+      if(f==='place') $('logi').textContent=LOGISTICS[d.place]||'Logistique à définir.';
+      save();
+      if(['session','km','time','place','status','pain','painNext','actual','type'].includes(f)) { redrawLight(); }
+      if(['type','place','time','slot'].includes(f)) { drawTips(d); drawBag(d); }
+      if(f==='slot'){ const sg=suggest(d); if(sg && (!has(d.place)||d.place==='À définir')){ Object.assign(d,sg); drawDay(); } }
+    });
+  }
+  $('f-program').addEventListener('change',()=>{
+    const d=S.days[sel], txt=$('f-program').value.trim();
+    d.program = txt? txt.split(/\n\s*---\s*\n/).map(b=>{ const lines=b.trim().split('\n'); return {title:lines[0], text:lines.slice(1).join('\n'), src:'manuel'}; }) : [];
+    d.edited=true;
+    if(!has(d.session) && d.program[0]) d.session=d.program[0].title;
+    if(!num(d.km)){ const k=parseKm(txt); if(k) d.km=k; }
+    if(!num(d.min)){ const m=parseDur(txt); if(m) d.min=m; }
+    if(d.status==='À importer') d.status='Planifiée';
+    save(); drawWeek();
+  });
+  $('markDone').onclick=()=>{ const d=S.days[sel]; d.status='Réalisée'; if(!has(d.actual)&&isRun(d)&&num(d.km)) d.actual=d.km; if(!has(d.actualMin)&&num(d.min)) d.actualMin=d.min; save(); drawAll(); toast('Séance marquée réalisée ✓ Pense à la gêne genou et au RPE.'); };
+  $('copyCoach').onclick=()=>{
+    const d=S.days[sel];
+    const txt=['Bilan '+fmtDay(sel)+' – '+(d.session||'séance'),
+      has(d.actual)?'Distance : '+d.actual+' km':'', has(d.actualMin)?'Durée : '+d.actualMin+' min':'', has(d.rpe)?'RPE : '+d.rpe+'/10':'', has(d.feeling)?'Sensations : '+d.feeling:'',
+      has(d.pain)?'Genou pendant : '+d.pain+'/10':'', has(d.painNext)?'Genou le lendemain : '+d.painNext+'/10':'', has(d.notes)?'Notes : '+d.notes:''].filter(Boolean).join('\n');
+    (navigator.clipboard?.writeText(txt)||Promise.reject()).then(()=>toast('Bilan copié, colle-le à Mounir ✓'),()=>{ $('f-notes').focus(); toast('Copie impossible ici'); });
+  };
+}
+function redrawLight(){ // rafraîchit sans perdre le focus du formulaire
+  drawHeader();
+  const keep=document.activeElement?.id;
+  const cards=$('weekGrid'); if(cards){ const sc=window.scrollY; drawWeekCardsOnly(); window.scrollTo(0,sc); }
+  if(keep && $(keep)) $(keep).focus();
+}
+function drawWeekCardsOnly(){ const s=sel; const saveDay=drawDay; drawDay=()=>{}; drawWeek(); drawDay=saveDay; sel=s; }
+
+/* ================== PLANIFICATEUR ================== */
+function suggest(d){
+  const t=typeOf(d), slot=slotOf(d), we=dow(d.date)>=5;
+  if(t==='Course') return null;
+  if(t==='Repos'||slot==='Repos') return {place:'Maison',time:'—',backup:''};
+  if(t==='Renfo'){
+    if(slot==='Midi') return {place:'Smart Fit Almaz',time:'12:30',backup:'Smart Fit Onomo'};
+    if(slot==='Matin') return {place:'Smart Fit (après Aïn Diab)',time:'07:30',backup:'À la maison (élastique + tapis)'};
+    return {place:'Smart Fit Onomo',time:'18:30',backup:'À la maison (élastique + tapis)'};
+  }
+  if(t==='Cross-training') return {place:'Smart Fit Onomo',time:slot==='Midi'?'12:30':slot==='Matin'?'07:30':'18:30',backup:'Vélo / elliptique Smart Fit Almaz'};
+  if(t==='Intensité' && !/vma|800|400|interval|fraction/i.test(d.session+' '+(d.program[0]?.title||''))) return {place:we?'Dar Bouazza':'Aïn Diab',time:we?'08:30':'07:30',backup:'Terrain plat, sans feux'};
+  if(t==='Intensité') return {place:'Idéal (groupe)',time:'Horaire du groupe (à confirmer)',backup:'Seul, sur la corniche d\'Aïn Diab (plat), montre en mode séance'};
+  if(t==='Côtes') return {place:'Aïn Diab',time:we?'08:30':'07:00',backup:'Remplacer par un footing plat si le genou n\'est pas validé'};
+  if(we||slot==='Week-end matin') return {place:'Dar Bouazza',time:'08:30',backup:'Aïn Diab pour changer'};
+  if(slot==='Matin') return {place:'Aïn Diab',time:'07:15',backup:'Dar Bouazza seulement si accompagné'};
+  if(slot==='Midi') return {place:'Almaz',time:'12:30',backup:'Anfa Park'};
+  return {place:'Dar Bouazza',time:'17:15',backup:'Aïn Diab'};
+}
+function planWeek(){
+  const first=addDays(START,W*7); let n=0;
+  for(let i=0;i<7;i++){ const d=S.days[addDays(first,i)];
+    if(['Réalisée','Adaptée','Annulée','Reportée'].includes(d.status)||has(d.actual)||d.date<todayIso()) continue;
+    if(!has(d.session) && !d.program.length) continue; // pas encore publié par Mounir
+    const sg=suggest(d); if(!sg) continue;
+    Object.assign(d,sg); if(['À importer','Proposé'].includes(d.status) && (has(d.session)||d.program.length)) d.status='Planifiée';
+    n++; }
+  save(); drawAll(); toast(n? n+' jour(s) organisés selon tes règles ✓ Ajuste si besoin.' : 'Rien à organiser : le programme de cette semaine n\'est pas encore publié.');
+}
+function drawSlotPrefs(){
+  $('slotPrefs').replaceChildren(...DAYS.map((dn,i)=>{ const s=el('select',{id:'slot'+i}); SLOTS.forEach(v=>s.add(new Option(v,v))); s.value=S.slots[i]; s.onchange=()=>{S.slots[i]=s.value;save();drawWeek();}; return el('div',{},el('label',{for:'slot'+i,text:dn}),s); }));
+}
+function departure(d){
+  const m=/^(\d{1,2}):(\d{2})/.exec(d.time||''); if(!m) return null;
+  const lead={'Aïn Diab':30,'Almaz':20,'Anfa Park':20,'Dar Bouazza':10,'Idéal (groupe)':35,'Smart Fit Almaz':20,'Smart Fit Onomo':30,'Smart Fit (après Aïn Diab)':30}[d.place]||15;
+  let t=+m[1]*60+ +m[2]-lead; return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
+}
+function prepText(d){
+  const dep=departure(d), sh=LOGISTICS[d.place]||'';
+  return ['🏃 '+fmtDay(d.date).replace(/^./,c=>c.toUpperCase())+' : '+(d.session||'séance'),
+    (num(d.km)?fmtKm(num(d.km))+' km · ':'')+(num(d.min)?d.min+' min':''),
+    '📍 '+d.place+(has(d.time)?' · départ séance '+d.time:'')+(dep?' (quitter la maison / le bureau vers '+dep+')':''),
+    sh?'🚿 '+sh:'', has(d.backup)?'🔁 Plan B : '+d.backup:'',
+    '🎒 '+equipmentFor(d).join(', ')].filter(Boolean).join('\n');
+}
+function drawTomorrow(){
+  const t=todayIso(), tm=addDays(t,1);
+  const target = S.days[tm]? tm : null;
+  const box=$('tomorrow'); box.replaceChildren();
+  if(!target){ box.style.display='none'; return; } box.style.display='';
+  const d=S.days[target], eq=equipmentFor(d), ready=eq.filter(x=>d.bag?.[x]).length, dep=departure(d);
+  const k=kneeLevel(), t2=typeOf(d);
+  let verdict='✅ Feu vert selon le plan.';
+  if(t2==='Repos') verdict='😴 Repos : prépare juste la suite.';
+  else if(k.lvl==='bad') verdict='⛔ Genou ≥ 5/10 au dernier relevé : pas de course demain sans avis du kiné.';
+  else if(['Intensité','Côtes'].includes(t2) && d.status==='En attente') verdict='⏸️ Séance de qualité en attente de validation (genou). Demande à Mounir une alternative.';
+  else if(d.status==='Adaptée') verdict='🟡 Séance adaptée au genou : vraiment facile, stop à la 1re douleur.';
+  else if(k.lvl==='warn') verdict='⚠️ Genou à 3–4/10 : version allégée, pas d\'intensité.';
+  box.append(
+    el('div',{class:'weekbar'},el('h2',{style:'margin:0',text:'📋 Prépa de demain · '+fmtDay(target)}),
+      el('div',{class:'nav'},el('button',{text:'Ouvrir le jour',onclick:()=>{W=weekOf(target);sel=target;drawWeek();$('dayBadge').scrollIntoView({behavior:'smooth'});}}),
+        el('button',{class:'primary',text:'📋 Copier la fiche (WhatsApp)',onclick:()=>{ (navigator.clipboard?.writeText(prepText(d))||Promise.reject()).then(()=>toast('Fiche copiée ✓'),()=>toast('Copie impossible ici')); }}))),
+    el('div',{class:'tmr'},
+      el('div',{class:'box'},el('b',{text:(d.session||'À importer de Nolio')}),el('div',{class:'small',text:(num(d.km)?fmtKm(num(d.km))+' km · ':'')+(num(d.min)?d.min+' min · ':'')+t2}),el('div',{class:'small',style:'margin-top:6px',text:verdict})),
+      el('div',{class:'box'},el('b',{text:'📍 '+d.place}),el('div',{class:'small',text:'Séance : '+(d.time||'à fixer')+(dep?' · partir vers '+dep:'')}),el('div',{class:'small muted',text:LOGISTICS[d.place]||''})),
+      el('div',{class:'box'},el('b',{text:'🎒 Sac : '+ready+' / '+eq.length}),el('div',{class:'progress'},el('div',{style:'width:'+(100*ready/eq.length)+'%'})),el('div',{class:'small muted',text:eq.filter(x=>!d.bag?.[x]).slice(0,4).join(' · ')||'Tout est prêt ✓'})))
+  );
+}
+
+/* ================== LECTURE DES SÉANCES NOLIO ================== */
+function parseWorkout(text){
+  const lines=(text||'').split('\n').map(l=>l.replace(/​/g,'').trim()).filter(Boolean);
+  const root=[]; let cur=null; let found=0;
+  for(const l of lines){
+    const r=/^--\s*(\d+)\s*x/i.exec(l);
+    if(r){ cur={rep:+r[1],steps:[]}; root.push(cur); continue; }
+    if(/^--\s*$/.test(l)){ cur=null; continue; }
+    const m=/^(\d+(?:[.,]\d+)?\s*(?:min|'|"|m|km|s)?\s*(?:\d+)?)\s*@\s*Zone\s*(\d)(.*)$/i.exec(l);
+    if(m){ found++; const rest=m[3]; const role=(/(Échauffement|Corps de séance|Récupération|Repos|Rampe montante)/i.exec(rest)||[])[1]||'';
+      let note=(role? rest.split(role).slice(1).join('') : rest).replace(/\([^)]*\)/g,'').replace(/min\/km|km\/h/g,'').replace(/(^|\s)-(\s|$)/g,' ').replace(/\s+/g,' ').trim();
+      const st={dur:m[1].trim(),z:+m[2],role,note};
+      (cur?cur.steps:root).push(st); }
+  }
+  return found? root : null;
+}
+function stepSeconds(st){ const d=st.dur.replace(',','.'); let m;
+  if((m=/^(\d+)'(\d+)?/.exec(d))) return +m[1]*60+(+m[2]||0);
+  if((m=/^(\d+)\s*min/.exec(d))) return +m[1]*60;
+  if((m=/^(\d+)"/.exec(d))||(m=/^(\d+)\s*s$/.exec(d))) return +m[1];
+  if((m=/^([\d.]+)\s*km/.exec(d))) return +m[1]*400; // ~6:40/km
+  if((m=/^(\d+)\s*m$/.exec(d))) return +m[1]*0.36; // ~6 min/km
+  return 60; }
+function renderWorkout(w){
+  const wrap=el('div',{class:'wo'}); const bar=el('div',{class:'wobar',title:'Profil de la séance (couleur = zone)'});
+  const total=w.reduce((a,b)=>a+(b.rep? b.rep*b.steps.reduce((x,s)=>x+stepSeconds(s),0) : stepSeconds(b)),0)||1;
+  const stepEl=s=>el('div',{class:'st'},el('div',{class:'z',style:'background:'+ZCOL[s.z],text:'Z'+s.z}),
+    el('div',{},el('b',{text:s.dur.replace(/^(\d+)'$/,'$1 min')+' · '+(s.role||'Course')}),el('small',{text:'Allure '+(ZONES[s.z]||'')+' /km'+(s.note?' · '+s.note:'')})));
+  const seg=(s,n)=>{ for(let i=0;i<n;i++) bar.append(el('span',{style:`width:${stepSeconds(s)/total*100}%;background:${ZCOL[s.z]}`})); };
+  w.forEach(b=>{ if(b.rep){ const g=el('div',{class:'rep'},el('small',{text:'🔁 Répéter '+b.rep+' fois :'}),...b.steps.map(stepEl)); wrap.append(g); for(let i=0;i<b.rep;i++) b.steps.forEach(s=>seg(s,1)); } else { wrap.append(stepEl(b)); seg(b,1); } });
+  return [bar,wrap];
+}
+const GUIDES = {
+  vma:{t:'Comment faire une séance VMA (ex. 6 × 800 m)', steps:[
+    'La VMA, c\'est courir vite mais de façon contrôlée, en répétant le même effort avec une récupération en trottinant. Le but : être régulier sur chaque répétition, pas faire un sprint.',
+    'Échauffement 25 min en Zone 2 (tu dois pouvoir parler), puis 3 accélérations de 15 s relâchées, puis 1 min de trot.',
+    'Chaque 800 m se court en 4\'12 à 4\'42 (allure 5:52 à 5:15 /km, Zone 7), à un effort de 7/10. Vise plutôt 4\'40 sur le premier : tu dois pouvoir faire le 6e à la même vitesse.',
+    'Entre deux 800 m : 1\'30 de trot très lent. On ne s\'arrête pas, on ne marche que si besoin.',
+    'Montre : charge la séance Nolio sur la montre, elle te guide. Sinon appuie sur « Lap » (Touch Lap) au début de chaque 800 m et de chaque récup.',
+    'Sur une piste de 400 m : 800 m = 2 tours. Sur la corniche : la montre mesure la distance, choisis une portion plate.',
+    'Retour au calme 10 min en Zone 2, puis note RPE, sensations et genou.'],
+    group:['Avec le groupe à l\'Idéal : arrive 10 min avant et dis au coach du groupe que c\'est ta 1re fois et que tu reviens d\'une gêne au genou.','Cale-toi derrière des coureurs de ton niveau (800 m en ~4\'30), pas devant. Tu as le droit de faire 4 ou 5 répétitions au lieu de 6.','Si le genou se réveille (≥ 3/10) : arrête les répétitions et finis en trottinant.']},
+  cotes:{t:'Comment faire une séance de côtes', steps:[
+    'Trouve une montée régulière et pas trop raide (100 à 150 m), sans cailloux.',
+    'Échauffement long en Zone 2 (45 min dans la séance de Mounir), puis quelques allongements.',
+    'Monte en Zone 6 de façon dynamique : petites foulées, bras actifs, regard devant. Les durées (20", 30", 40") se font au chrono, pas à la distance.',
+    'Redescends en trottinant très lentement ou en marchant : la descente est ce qui charge le plus le genou.',
+    'Avec l\'essuie-glace : séance à garder pour la fin de la reprise, après accord du kiné et de Mounir.']},
+  tempo:{t:'Comment faire un tempo (ex. 2 × 10 min)', steps:[
+    'Échauffement 30 min en Zone 2.',
+    'Blocs en Zone 4 (7:41 à 6:40 /km) : « confortablement difficile ». Tu peux dire une phrase courte, pas tenir une conversation.',
+    'Régularité : le 2e bloc doit être aussi rapide que le 1er. Commence dans le haut de la fourchette (plus lent).',
+    'Récupération 3 min en Zone 2 en continuant à courir, puis 20 min de retour au calme.',
+    'Terrain plat et sans feux : Dar Bouazza le week-end ou la corniche d\'Aïn Diab.']},
+  allong:{t:'Allongements / lignes droites (LD)', steps:[
+    'Accélération progressive sur 15 s jusqu\'à une allure rapide mais relâchée (Zone 6), puis 30 s de trot.',
+    'Ce n\'est pas un sprint : épaules basses, foulée ample, on garde le contrôle.',
+    '« Touch Lap » sur la montre = appuyer sur le bouton tour pour passer à l\'étape suivante.']},
+  footing:{t:'Footing / relâchement', steps:[
+    'Zone 1 à 2 (10:00 à 8:20 /km) : tu dois pouvoir parler sans être essoufflé. C\'est volontairement lent.',
+    'Terrain plat et régulier, sans dénivelé ni cailloux (pas Bouskoura).',
+    'Genou : si la gêne apparaît et monte, on arrête et on rentre en marchant. Noter le km.']},
+  renfo:{t:'Séance de renfo', steps:[
+    'Lis la liste dans le programme de Mounir : chaque exercice a sa vidéo dans Nolio.',
+    'Exécution lente et propre, genou dans l\'axe du pied, surtout sur fentes, squats et montées sur banc.',
+    'Le renfo hanche et fessiers est ton meilleur allié contre l\'essuie-glace : ne le saute pas.']},
+  long:{t:'Sortie longue', steps:['Allure facile du début à la fin (Zone 2).','Teste ta tenue, ton petit-déjeuner et tes gels comme le jour J.','Ne pas allonger de plus de 10 à 15 % par rapport à la plus longue récente.']}
+};
+function guidesFor(d){
+  const strip=t=>(t||'').replace(/\([^)]*(remplace|reportée)[^)]*\)/gi,'');
+  const txt=(strip(d.session)+' '+d.program.map(p=>strip(p.title)+' '+(p.src==='Nolio'?p.text:'')).join(' ')).toLowerCase(), g=[];
+  if(/vma|800|400\s*m|fraction|interval/.test(txt)) g.push('vma');
+  if(/côte|cote|rampe montante/.test(txt)) g.push('cotes');
+  if(/tempo|seuil/.test(txt)) g.push('tempo');
+  if(/allongement|\bld\b|lignes? droites?/.test(txt)) g.push('allong');
+  if(/sortie longue/.test(txt)) g.push('long');
+  if(/\brenfo\b|renforcement musculaire|circuit|gainage/.test(txt)) g.push('renfo');
+  if(!g.some(x=>['vma','cotes','tempo','long'].includes(x)) && isRun(d) && typeOf(d)!=='Course') g.push('footing');
+  return [...new Set(g)];
+}
+function drawHowto(d){
+  const box=$('howto'); box.replaceChildren();
+  const runs=d.program.filter(p=>parseWorkout(p.text));
+  runs.forEach(p=>{ const w=parseWorkout(p.text); box.append(el('h3',{style:'margin-top:8px',text:p.title}),...renderWorkout(w)); });
+  guidesFor(d).forEach(k=>{ const G=GUIDES[k]; const gEl=el('div',{class:'guide'},el('h3',{text:'💡 '+G.t}),el('ol',{},G.steps.map(x=>el('li',{text:x}))));
+    if(G.group && (d.place==='Idéal (groupe)'||k==='vma')) gEl.append(el('b',{text:'👥 Avec le groupe à l\'Idéal'}),el('ul',{},G.group.map(x=>el('li',{text:x}))));
+    box.append(gEl); });
+  if(!box.childNodes.length) box.append(el('p',{class:'muted',text:typeOf(d)==='Repos'?'Repos : rien à faire, à part préparer demain.':'Pas encore de détail : importe le programme Nolio pour voir la séance étape par étape.'}));
+}
+
+/* ================== GRAPHIQUES ================== */
+const NS='http://www.w3.org/2000/svg';
+const sv=(tag,attrs={})=>{ const e=document.createElementNS(NS,tag); for(const [k,v] of Object.entries(attrs)) e.setAttribute(k,v); return e; };
+function tooltipFor(box){ let t=box.querySelector('.tooltip'); if(!t){ t=el('div',{class:'tooltip'}); box.append(t);} return t; }
+function showTip(box,x,y,html){ const t=tooltipFor(box); t.innerHTML=html; t.style.left=x+'px'; t.style.top=y+'px'; t.style.opacity=1; }
+function hideTip(box){ const t=box.querySelector('.tooltip'); if(t) t.style.opacity=0; }
+function drawKmChart(){
+  const box=$('kmChart'); box.replaceChildren();
+  const stats=PHASES.map((_,w)=>weekStats(w));
+  const W_=720,H=240,ml=36,mr=8,mt=10,mb=34, iw=W_-ml-mr, ih=H-mt-mb;
+  const max=Math.max(10,...stats.map(s=>Math.max(s.plan,s.done))); const top=Math.ceil(max/10)*10;
+  const svg=sv('svg',{viewBox:`0 0 ${W_} ${H}`,role:'img','aria-label':'Kilomètres prévus et réalisés par semaine'});
+  const g=sv('g',{class:'grid'}); svg.append(g);
+  for(let v=0;v<=top;v+=top/4){ const y=mt+ih-v/top*ih; g.append(sv('line',{x1:ml,x2:W_-mr,y1:y,y2:y})); const t=sv('text',{x:ml-6,y:y+4,'text-anchor':'end'}); t.textContent=v; svg.append(t); }
+  const bw=iw/NWEEKS, barW=Math.min(26,bw*0.3);
+  const cw=weekOf(todayIso());
+  stats.forEach((s,i)=>{
+    const cx=ml+bw*i+bw/2, y0=mt+ih;
+    const hp=s.plan/top*ih, hd=s.done/top*ih;
+    const r=Math.min(4,barW/2);
+    const bar=(x,h,fill,stroke)=>{ if(h<=0) return null; const rr=Math.min(r,h); return sv('path',{d:`M${x},${y0} V${y0-h+rr} Q${x},${y0-h} ${x+rr},${y0-h} H${x+barW-rr} Q${x+barW},${y0-h} ${x+barW},${y0-h+rr} V${y0} Z`,fill,stroke:stroke||'none','stroke-width':stroke?2:0}); };
+    const p=bar(cx-barW-1,hp,'#fff','#8fa598'); if(p) svg.append(p);
+    const d=bar(cx+1,hd,'#2d6a4f'); if(d) svg.append(d);
+    if(s.done>0){ const t=sv('text',{x:cx+1+barW/2,y:y0-hd-4,'text-anchor':'middle',style:'fill:#18342b;font-weight:600'}); t.textContent=fmtKm(s.done); svg.append(t); }
+    const lab=sv('text',{x:cx,y:H-16,'text-anchor':'middle',style:i===cw?'fill:#18342b;font-weight:700':''}); lab.textContent='S'+(i+1); svg.append(lab);
+    const lab2=sv('text',{x:cx,y:H-3,'text-anchor':'middle'}); lab2.textContent=fmtShort(addDays(START,i*7)); svg.append(lab2);
+    const hit=sv('rect',{x:ml+bw*i,y:mt,width:bw,height:ih,fill:'transparent',style:'cursor:pointer'});
+    hit.addEventListener('mousemove',ev=>{ const r=box.getBoundingClientRect(); showTip(box,ev.clientX-r.left,ev.clientY-r.top,`<b>S${i+1} · ${phaseName(i)}</b><br>Prévu : ${fmtKm(s.plan)} km<br>Réalisé : ${fmtKm(s.done)} km<br>Charge : ${Math.round(s.load)}`); });
+    hit.addEventListener('mouseleave',()=>hideTip(box));
+    hit.addEventListener('click',()=>{ W=i; sel=null; switchTab('week'); drawWeek(); });
+    svg.append(hit);
+  });
+  if(RACE_DATE){ const x=ml+bw*(NWEEKS-1)+bw/2; const t=sv('text',{x,y:mt+12,'text-anchor':'middle'}); t.textContent='🏁'; svg.append(t); }
+  box.append(svg);
+}
+function drawSeasonTable(){
+  const t=$('seasonTable'); t.replaceChildren();
+  t.append(el('thead',{},el('tr',{},['Sem.','Dates','Phase','Prévu','Réalisé','Séances','Charge','Évol.','Genou max'].map((h,i)=>el('th',{class:i>=3?'num':'',text:h})))));
+  const tb=el('tbody'); let prev=null; const cw=weekOf(todayIso());
+  PHASES.forEach((p,i)=>{ const s=weekStats(i); const evo= prev&&prev.load>0&&s.load>0? Math.round((s.load/prev.load-1)*100):null;
+    const tr=el('tr',{class:'click'+(i===cw?' cur':'')},
+      el('td',{text:'S'+(i+1)}), el('td',{text:fmtShort(addDays(START,i*7))+' – '+fmtShort(addDays(START,i*7+6))}), el('td',{text:phaseName(i)}),
+      el('td',{class:'num',text:fmtKm(s.plan)+' km'}), el('td',{class:'num',text:fmtKm(s.done)+' km'}), el('td',{class:'num',text:s.doneS+'/'+s.sessions}),
+      el('td',{class:'num',text:Math.round(s.load)||'–'}), el('td',{class:'num',style:evo!==null&&evo>15?'color:#b23b3b;font-weight:700':'',text:evo===null?'–':(evo>0?'+':'')+evo+' %'}),
+      el('td',{class:'num',style:s.painMax>=5?'color:#b23b3b;font-weight:700':s.painMax>=3?'color:#b7791f;font-weight:700':'',text:s.painMax===null?'–':s.painMax+'/10'}));
+    tr.onclick=()=>{ W=i; sel=null; switchTab('week'); drawWeek(); };
+    tb.append(tr); prev=s; });
+  t.append(tb);
+}
+function drawPainChart(){
+  const box=$('painChart'); box.replaceChildren();
+  const e=painEntries();
+  if(!e.length){ box.append(el('p',{class:'muted',text:'Aucune gêne saisie pour l\'instant. Renseigne la gêne après chaque séance (onglet Ma semaine).'})); $('painTable').replaceChildren(); return; }
+  const W_=560,H=220,ml=30,mr=12,mt=10,mb=30,iw=W_-ml-mr,ih=H-mt-mb;
+  const x0=D(START), span=(D(RACE_DATE)-x0)||1;
+  const X=s=>ml+(D(s)-x0)/span*iw, Y=v=>mt+ih-v/10*ih;
+  const svg=sv('svg',{viewBox:`0 0 ${W_} ${H}`,role:'img','aria-label':'Gêne au genou dans le temps'});
+  svg.append(sv('rect',{x:ml,y:Y(10),width:iw,height:Y(5)-Y(10),fill:'#fde8e6',opacity:.6}));
+  svg.append(sv('rect',{x:ml,y:Y(5),width:iw,height:Y(3)-Y(5),fill:'#fff2d9',opacity:.8}));
+  const g=sv('g',{class:'grid'}); svg.append(g);
+  [0,2,4,6,8,10].forEach(v=>{ g.append(sv('line',{x1:ml,x2:W_-mr,y1:Y(v),y2:Y(v)})); const t=sv('text',{x:ml-6,y:Y(v)+4,'text-anchor':'end'}); t.textContent=v; svg.append(t); });
+  for(let w=0;w<NWEEKS;w++){ const s=addDays(START,w*7); const t=sv('text',{x:X(s),y:H-8,'text-anchor':'middle'}); t.textContent=fmtShort(s); svg.append(t); }
+  const tx=X(todayIso()); if(tx>=ml&&tx<=W_-mr) svg.append(sv('line',{x1:tx,x2:tx,y1:mt,y2:mt+ih,stroke:'#40916c','stroke-dasharray':'3 3'}));
+  const pts=e.filter(d=>has(d.pain));
+  if(pts.length>1) svg.append(sv('polyline',{points:pts.map(d=>X(d.date)+','+Y(num(d.pain))).join(' '),fill:'none',stroke:'#2d6a4f','stroke-width':2,'stroke-linejoin':'round'}));
+  e.forEach(d=>{
+    const add=(v,hollow)=>{ const c=sv('circle',{cx:X(d.date),cy:Y(v),r:5,fill:hollow?'#fff':'#2d6a4f',stroke:hollow?'#2d6a4f':'#fff','stroke-width':2}); svg.append(c);
+      const hit=sv('circle',{cx:X(d.date),cy:Y(v),r:12,fill:'transparent'});
+      hit.addEventListener('mousemove',ev=>{ const r=box.getBoundingClientRect(); showTip(box,ev.clientX-r.left,ev.clientY-r.top,`<b>${fmtDay(d.date)}</b><br>${d.session||''}<br>${hollow?'Lendemain':'Pendant'} : ${v}/10`); });
+      hit.addEventListener('mouseleave',()=>hideTip(box)); svg.append(hit); };
+    if(has(d.pain)) add(num(d.pain),false);
+    if(has(d.painNext)) add(num(d.painNext),true);
+  });
+  box.append(svg);
+  const t=$('painTable'); t.replaceChildren(el('thead',{},el('tr',{},['Jour','Séance','Pendant','Lendemain'].map((h,i)=>el('th',{class:i>=2?'num':'',text:h})))));
+  t.append(el('tbody',{},e.slice().reverse().map(d=>el('tr',{},el('td',{text:fmtShort(d.date)}),el('td',{text:d.session||'—'}),el('td',{class:'num',text:has(d.pain)?d.pain+'/10':'–'}),el('td',{class:'num',text:has(d.painNext)?d.painNext+'/10':'–'})))));
+}
+
+/* ================== GENOU ================== */
+function drawKnee(){
+  const k=kneeLevel();
+  const msg={none:['Pas encore de relevé','Note la gêne après chaque séance pour suivre la reprise.'],good:['Feu vert relatif','Gêne ≤ 2/10 : reprise possible selon le plan validé.'],warn:['Prudence','Gêne 3–4/10 : réduire, pas d\'intensité, prévenir Mounir.'],bad:['Stop course','Gêne ≥ 5/10 : avis du kiné ou du médecin avant de recourir.']}[k.lvl];
+  $('kneeLight').replaceChildren(el('div',{class:'light '+k.lvl},el('div',{class:'dot',text:k.val===null?'?':k.val}),el('div',{},el('b',{text:msg[0]}),el('div',{class:'small',text:msg[1]}),k.day?el('div',{class:'muted',text:'Dernier relevé : '+fmtDay(k.day.date)}):null)));
+  const odd=allDays().filter(d=>/douleur|mal au genou|arrêt/i.test(d.notes) && (!has(d.pain) || num(d.pain)===0));
+  $('kneeWarn').replaceChildren(...odd.map(d=>el('div',{class:'alert warn',style:'margin-top:10px'},el('span',{text:'✏️'}),el('div',{},'Le '+fmtDay(d.date)+', tes notes parlent de douleur mais la gêne est '+(has(d.pain)?'à 0':'vide')+'. ',el('a',{href:'#',onclick:ev=>{ev.preventDefault();W=weekOf(d.date);sel=d.date;switchTab('week');drawWeek();$('f-pain').focus();},text:'Corriger'})))));
+  $('alertText').value=S.alert;
+  for(const f of ['pro','rdv','diag']) $('k-'+f).value=S.knee[f]||'';
+  $('ladder').replaceChildren(...LADDER.map((t,i)=>{ const st=S.ladder[i]||{}; const c=el('input',{type:'checkbox'}); c.checked=!!st.done;
+    const dt=el('input',{type:'date','aria-label':'Date de l\'étape'}); dt.value=st.date||'';
+    const li=el('li',{class:st.done?'done':''},el('label',{class:'check'},c,t),dt);
+    c.onchange=()=>{ S.ladder[i]={...st,done:c.checked,date:c.checked&&!dt.value?todayIso():dt.value}; save(); drawKnee(); };
+    dt.onchange=()=>{ S.ladder[i]={...(S.ladder[i]||{}),date:dt.value}; save(); };
+    return li; }));
+  drawPainChart();
+}
+
+/* ================== JOUR J ================== */
+function parseTime(s){ const m=/^(?:(\d+):)?(\d{1,2}):(\d{2})$/.exec((s||'').trim()); if(!m) return null; return (+(m[1]||0))*3600 + (+m[2])*60 + (+m[3]); }
+const mmss = sec => Math.floor(sec/60)+':'+String(Math.round(sec%60)).padStart(2,'0');
+const hmmss = sec => { sec=Math.round(sec); return Math.floor(sec/3600)+':'+String(Math.floor(sec/60)%60).padStart(2,'0')+':'+String(sec%60).padStart(2,'0'); };
+const clock = sec => { const m=Math.round(8*60+30+sec/60); return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); };
+function paceTxt(t){ const s=parseTime(t); return s? mmss(s/21.0975):null; }
+function drawRace(){
+  for(const f of ['target','bib','sas','hotel','trip','pickup','crew','fuel','strategy']) if(document.activeElement!==$('r-'+f)) $('r-'+f).value=S.race[f]||'';
+  $('targetChips').replaceChildren(...['2:05:00','2:11:06','2:15:00','2:20:00','2:30:00'].map(t=>el('button',{text:t,onclick:()=>{S.race.target=t;save();drawRace();drawHeader();}})));
+  const sec=parseTime(S.race.target);
+  if(!sec){ ['r-pace','r-speed','r-finish'].forEach(i=>$(i).textContent='–'); $('splits').replaceChildren(); $('r-zone').textContent='Format attendu : h:mm:ss (ex. 2:45:00).'; return; }
+  const p=sec/21.0975;
+  $('r-pace').textContent=mmss(p); $('r-speed').textContent=(21.0975/sec*3600).toFixed(1).replace('.',',');
+  $('r-finish').textContent=clock(sec);
+  const zb=[[545,1],[500,2],[461,3],[400,4],[374,5],[352,6]]; let z=7; for(const [lim,zz] of zb){ if(p>=lim-0.5){ z=zz; break; } }
+  $('r-zone').textContent='Allure en Zone '+z+' ('+ZONES[z]+' /km). Plan Nolio de Mounir : objectif 2:11:06 à 6:13 /km, soit 10 km en Zone 5, 10 km en Zone 6 et le dernier 1,1 km en Zone 7. À réajuster avec lui selon le genou.';
+  const pts=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,21.0975];
+  const t=$('splits'); t.replaceChildren(el('thead',{},el('tr',{},el('th',{text:'Km'}),el('th',{class:'num',text:'Temps de passage'}),el('th',{class:'num',text:'Heure'}))));
+  t.append(el('tbody',{},pts.filter(k=>k%5===0||k>21||k===1).map(k=>{ const s=p*k; return el('tr',{},el('td',{text:k>21?'Arrivée (21,1)':'Km '+k}),el('td',{class:'num',text:hmmss(s)}),el('td',{class:'num',text:clock(s)})); })));
+  $('raceLists').replaceChildren(...RACE_LISTS.map((L,li)=>{ const n=L.items.filter((_,i)=>S.raceCheck[li+'-'+i]).length;
+    return el('div',{class:'box'},el('h3',{},L.t+' ',el('small',{text:n+'/'+L.items.length})),...L.items.map((it,i)=>{ const c=el('input',{type:'checkbox'}); c.checked=!!S.raceCheck[li+'-'+i]; c.onchange=()=>{S.raceCheck[li+'-'+i]=c.checked;save();drawRace();}; return el('label',{class:'check',style:'font-size:14px'},c,it); })); }));
+}
+
+/* ================== IMPORT ICS ================== */
+function unfold(txt){ return txt.replace(/\r\n/g,'\n').replace(/\n[ \t]/g,''); }
+function icsVal(v){ return v.replace(/\\n/gi,'\n').replace(/\\,/g,',').replace(/\\;/g,';').replace(/\\\\/g,'\\'); }
+function parseICS(txt){
+  const out=[]; const blocks=unfold(txt).split('BEGIN:VEVENT').slice(1);
+  for(const b of blocks){
+    const body=b.split('END:VEVENT')[0]; const ev={};
+    for(const line of body.split('\n')){ const i=line.indexOf(':'); if(i<0) continue; const key=line.slice(0,i).split(';')[0].toUpperCase(); const val=line.slice(i+1); if(!(key in ev)) ev[key]=val; }
+    if(ev.STATUS==='CANCELLED') continue;
+    const ds=(ev.DTSTART||'').trim(); const m=/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2}))?/.exec(ds); if(!m) continue;
+    let date=m[1]+'-'+m[2]+'-'+m[3], time='';
+    if(m[4]){ if(/Z$/.test(ds)){ const dt=new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5])); const loc=new Date(dt.toLocaleString('en-US',{timeZone:'Africa/Casablanca'})); date=loc.getFullYear()+'-'+String(loc.getMonth()+1).padStart(2,'0')+'-'+String(loc.getDate()).padStart(2,'0'); time=String(loc.getHours()).padStart(2,'0')+':'+String(loc.getMinutes()).padStart(2,'0'); } else time=m[4]+':'+m[5]; }
+    let end=date; const me=/^(\d{4})(\d{2})(\d{2})/.exec((ev.DTEND||'').trim()); if(me) end=me[1]+'-'+me[2]+'-'+me[3];
+    out.push({date,end,allDay:!m[4],time,title:icsVal(ev.SUMMARY||''),description:icsVal(ev.DESCRIPTION||''),uid:ev.UID||''});
+  }
+  return out;
+}
+const isNolio = e => /@\s*Zone|Durée\s*:|Renforcement musculaire|REPOS|Distance\s*:|Allure\s*:/i.test(e.description) || /🏃|\[Repos\]|semi.?marathon/i.test(e.title);
+function importEvents(evs, overwrite){
+  let ignored=0, cycles=[];
+  evs=evs.filter(e=>{
+    const span=(D(e.end)-D(e.date))/864e5;
+    if(e.allDay && span>1 && !isNolio(e)){ cycles.push({name:e.title.trim(),start:e.date,end:e.end}); return false; }
+    if(!isNolio(e)){ ignored++; return false; } return true; });
+  if(cycles.length){ const keyOf=c=>c.start+c.name; const m=new Map((S.cycles||[]).map(c=>[keyOf(c),c])); cycles.forEach(c=>m.set(keyOf(c),c)); S.cycles=[...m.values()]; }
+  const byDate={}; evs.forEach(e=>{ if(S.days[e.date]) (byDate[e.date]=byDate[e.date]||[]).push(e); });
+  let n=0, skipped=0, outside=evs.filter(e=>!S.days[e.date]).length;
+  for(const [date,list] of Object.entries(byDate)){
+    const d=S.days[date];
+    if(d.edited && !overwrite){ // on complète le programme sans toucher aux saisies
+      const titles=new Set(d.program.map(p=>p.title)); let added=0;
+      list.forEach(e=>{ const t=cleanTitle(e.title); if(!titles.has(t)){ d.program.push({title:t,text:e.description,src:'Nolio'}); added++; } });
+      if(added) n++; else skipped++; continue;
+    }
+    if(date===RACE_DATE){ list.forEach(e=>{ if(!d.program.some(p=>p.title===cleanTitle(e.title))) d.program.push({title:cleanTitle(e.title),text:e.description,src:'Nolio'}); }); n++; continue; }
+    const runs=list.filter(e=>!/renfo|circuit|repos/i.test(e.title)); const main=runs[0]||list[0];
+    d.program=list.map(e=>({title:cleanTitle(e.title),text:e.description,src:'Nolio'}));
+    d.session=list.map(e=>cleanTitle(e.title)).join(' / ');
+    d.km=runs.reduce((a,e)=>a+parseKm(e.description),0)||'';
+    d.min=list.reduce((a,e)=>a+parseDur(e.description),0)||'';
+    d.type=guessType(list.map(e=>e.title).join(' '));
+    if(!has(d.time)||d.time==='À confirmer') d.time = main.time || (/matin/i.test(main.description)?'Matin':d.time);
+    if(['À importer','Proposé'].includes(d.status)||overwrite) d.status = d.type==='Repos'?'Repos':'Planifiée';
+    if(d.place==='À définir'){ const sg=suggest(d); if(sg) Object.assign(d,sg); }
+    n++;
+  }
+  save(); drawAll();
+  return {n,skipped,outside,ignored,cycles:cycles.length};
+}
+function syncUrl(){
+  let u=$('icsUrl').value.trim(); if(!u){ toast('Colle d\'abord le lien iCal de Nolio'); return; }
+  u=u.replace(/^webcal:/i,'https:'); S.icsUrl=u; save();
+  $('icsResult').textContent='Synchronisation…';
+  fetch(u).then(r=>{ if(!r.ok) throw Error(); return r.text(); }).then(txt=>handleICS({text:()=>Promise.resolve(txt)}))
+   .catch(()=>{ $('icsResult').textContent='Le navigateur bloque la lecture directe de ce lien depuis un fichier local. Ouvre le lien dans un onglet : le fichier .ics se télécharge, puis dépose-le ci-dessus.'; });
+}
+function handleICS(file){
+  file.text().then(txt=>{
+    if(!/BEGIN:VCALENDAR/.test(txt)) throw Error('format');
+    const evs=parseICS(txt); const r=importEvents(evs,$('icsOverwrite').checked);
+    $('icsResult').textContent=`${evs.length} événement(s) lus · ${r.n} jour(s) mis à jour · ${r.cycles} cycle(s) Nolio · ${r.skipped} jour(s) déjà modifiés laissés tels quels · ${r.outside} hors période · ${r.ignored} événement(s) perso ignorés.`;
+    toast(r.n+' jour(s) importé(s) depuis Nolio ✓');
+  }).catch(()=>{ $('icsResult').textContent='Fichier non reconnu : il faut le .ics exporté de Google Agenda.'; });
+}
+
+/* ================== ONGLETS / LIAISONS ================== */
+function switchTab(name){
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===name));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id==='tab-'+name));
+  if(name==='season'){ drawKmChart(); drawSeasonTable(); }
+  if(name==='knee') drawKnee();
+  if(name==='race') drawRace();
+  if(name==='data') $('lastSave').textContent=S.saved?'Dernière sauvegarde : '+new Date(S.saved).toLocaleString('fr-FR'):'';
+}
+function drawAll(){ drawHeader(); drawWeek(); const on=document.querySelector('.tab.on')?.id.replace('tab-',''); if(on&&on!=='week') switchTab(on); }
+
+function init(){
+  load();
+  if(!Array.isArray(S.slots)||S.slots.length!==7) S.slots=DEFAULT_SLOTS.slice();
+  drawSlotPrefs(); $('planWeek').onclick=planWeek;
+  for(const [id,vals] of [['f-place',PLACES],['f-status',STATUSES],['f-type',TYPES],['f-slot',SLOTS]]) vals.forEach(v=>$(id).add(new Option(v,v)));
+  W = S.week!==null && S.week!==undefined ? S.week : curWeek();
+  if(weekOf(todayIso())>=0 && weekOf(todayIso())<NWEEKS) W=curWeek();
+  document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+  $('prevW').onclick=()=>{ if(W>0){W--;sel=null;S.week=W;save();drawWeek();} };
+  $('nextW').onclick=()=>{ if(W<NWEEKS-1){W++;sel=null;S.week=W;save();drawWeek();} };
+  $('todayW').onclick=()=>{ W=curWeek(); sel=null; drawWeek(); };
+  bindDay();
+  $('alertText').addEventListener('input',()=>{ S.alert=$('alertText').value; save(); drawHeader(); });
+  for(const f of ['pro','rdv','diag']) $('k-'+f).addEventListener('input',()=>{ S.knee[f]=$('k-'+f).value; save(); });
+  for(const f of ['target','bib','sas','hotel','trip','pickup','crew','fuel','strategy']) $('r-'+f).addEventListener('input',()=>{ S.race[f]=$('r-'+f).value; save(); if(f==='target'){ drawRace(); drawHeader(); } });
+  // ICS
+  $('icsBtn').onclick=()=>$('icsFile').click();
+  $('icsUrl').value=S.icsUrl||''; $('icsSync').onclick=syncUrl;
+  $('quickSync').onclick=()=>{ if(S.icsUrl){ syncUrl(); switchTab('data'); } else { switchTab('data'); $('icsUrl').focus(); } };
+  $('icsFile').onchange=()=>{ if($('icsFile').files[0]) handleICS($('icsFile').files[0]); $('icsFile').value=''; };
+  const drop=$('drop');
+  ['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over');}));
+  ['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over');}));
+  drop.addEventListener('drop',e=>{ const f=e.dataTransfer.files[0]; if(f) handleICS(f); });
+  $('pasteBtn').onclick=()=>{ const date=$('pasteDate').value; if(!S.days[date]){ toast('Choisis un jour entre le 7 déc. et le 31 janv.'); return; }
+    const r=importEvents([{date,time:'',title:$('pasteTitle').value||'Séance',description:$('pasteText').value}],true);
+    $('pasteText').value=''; $('pasteTitle').value=''; W=weekOf(date); sel=date; switchTab('week'); drawWeek(); toast('Séance ajoutée au '+fmtDay(date)+' ✓'); };
+  // sauvegarde
+  $('exportBtn').onclick=()=>{ const u=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'})); const a=el('a',{href:u,download:'Run_Cockpit_Marrakech_'+todayIso()+'.json'}); document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),1000); };
+  $('importBtn').onclick=()=>$('importFile').click();
+  $('importFile').onchange=async()=>{ try{ const x=JSON.parse(await $('importFile').files[0].text());
+      if(Array.isArray(x)&&x.length===7){ migrateOld(x,S); } else if(x&&x.v===2&&x.days){ S=seed(); mergeState(x); } else throw Error();
+      save(); drawAll(); toast('Données importées ✓'); }catch{ toast('Fichier incompatible.'); } $('importFile').value=''; };
+  $('printBtn').onclick=()=>window.print();
+  $('resetBtn').onclick=()=>{ if(confirm('Effacer toutes tes saisies et revenir au programme de départ ?')){ S=seed(); save(); drawAll(); toast('Cockpit réinitialisé.'); } };
+  $('verLine').textContent='Version 6 · '+(window.CUISINE_CONFIG?'en ligne':'fichier local')+' · semaine adaptée par Mounir';
+  tick(); setInterval(tick,1000);
+  drawAll();
+}
+/* ================== SYNCHRO PC ↔ TÉLÉPHONE (Supabase, table kv) ================== */
+const CF = window.CUISINE_CONFIG || null;
+let sb=null, synced={}, pushT=null, pendingRedraw=false, online=false;
+const PFX='cockpit/';
+function partsOf(st){ const out={}; const meta={...st}; delete meta.days; out[PFX+'meta']=meta; for(const [d,v] of Object.entries(st.days)) out[PFX+'day/'+d]=v; return out; }
+function setSyncMsg(s){ const m={ok:'☁️ Synchronisé entre ton PC et ton téléphone.',err:'⚠️ Synchro impossible pour l\'instant : tes changements restent sur cet appareil et partiront plus tard.',load:'☁️ Connexion…',local:'💾 Enregistré sur cet appareil seulement.'}[s];
+  const e=$('syncLine'); if(e){ e.textContent=m; if(sb&&s!=='load'){ e.append(' ', el('button',{class:'ghost',style:'padding:2px 8px;font-size:12px',text:'Se déconnecter',onclick:async()=>{await sb.auth.signOut(); online=false; askLogin();}})); } } }
+function syncPush(){
+  if(!sb||!online) return; clearTimeout(pushT);
+  pushT=setTimeout(async()=>{
+    const parts=partsOf(S), rows=[];
+    for(const [k,v] of Object.entries(parts)){ const j=JSON.stringify(v); if(synced[k]!==j){ rows.push({k,v,updated_at:new Date().toISOString()}); synced[k]=j; } }
+    if(!rows.length) return;
+    const {error}=await sb.from('kv').upsert(rows);
+    if(error){ rows.forEach(r=>delete synced[r.k]); setSyncMsg('err'); } else setSyncMsg('ok');
+  },500);
+}
+function applyRemoteRow(k,v){
+  synced[k]=JSON.stringify(v);
+  if(k===PFX+'meta'){ const cur={...S}; delete cur.days; if(JSON.stringify(cur)===synced[k]) return false; const days=S.days; mergeState({...v,days:{}}); S.days=days; for(const f of ['alert','ladder','raceCheck','slots','cycles','patches','icsUrl']) if(v[f]!==undefined) S[f]=v[f]; return true; }
+  if(k.startsWith(PFX+'day/')){ const d=k.slice((PFX+'day/').length); if(JSON.stringify(S.days[d])===synced[k]) return false; S.days[d]=Object.assign(blankDay(d),v); return true; }
+  return false;
+}
+function redrawSafe(){ const a=document.activeElement; if(a && ['INPUT','TEXTAREA','SELECT'].includes(a.tagName)){ pendingRedraw=true; return; } drawAll(); }
+document.addEventListener('focusout',()=>setTimeout(()=>{ if(pendingRedraw){ const a=document.activeElement; if(!a||!['INPUT','TEXTAREA','SELECT'].includes(a.tagName)){ pendingRedraw=false; drawAll(); } } },50));
+async function loadRemote(){
+  setSyncMsg('load');
+  const {data,error}=await sb.from('kv').select('k,v').like('k',PFX+'%');
+  if(error){ setSyncMsg('err'); return false; }
+  if(data.length){
+    const x={v:2,days:{}};
+    for(const r of data){ if(r.k===PFX+'meta') Object.assign(x,r.v); else if(r.k.startsWith(PFX+'day/')) x.days[r.k.slice((PFX+'day/').length)]=r.v; }
+    S=seed(); S.patches=[]; mergeState(x); migratePlaces(); applyPatches();
+    synced={}; for(const r of data) synced[r.k]=JSON.stringify(r.v);
+    try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch{}
+  } else { synced={}; }
+  online=true; setSyncMsg('ok'); syncPush(); drawAll(); return true;
+}
+let chan=null;
+function live(){
+  if(chan) sb.removeChannel(chan);
+  chan=sb.channel('kv-cockpit').on('postgres_changes',{event:'*',schema:'public',table:'kv'},p=>{
+    const row=p.new&&p.new.k?p.new:null; if(!row||!row.k.startsWith(PFX)) return;
+    if(applyRemoteRow(row.k,row.v)){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch{} redrawSafe(); }
+  }).subscribe(st=>{ if(st==='CHANNEL_ERROR'||st==='TIMED_OUT') setSyncMsg('err'); });
+}
+async function enter(){ if(await loadRemote()) live(); }
+function askLogin(){ $('login').hidden=false; setTimeout(()=>$('pw').focus(),50); }
+function initSync(){
+  if(!(CF&&CF.url&&CF.key&&window.supabase)){ setSyncMsg('local'); return; }
+  sb=supabase.createClient(CF.url,CF.key);
+  sb.auth.getSession().then(({data})=>{ if(data.session) enter(); else askLogin(); });
+  $('loginForm').addEventListener('submit',async e=>{ e.preventDefault(); $('loginMsg').textContent='';
+    const {error}=await sb.auth.signInWithPassword({email:CF.email,password:$('pw').value});
+    if(error){ $('loginMsg').textContent='Mot de passe incorrect.'; return; }
+    $('pw').value=''; $('login').hidden=true; enter(); });
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden && $('login').hidden && sb) enter(); });
+}
+
+init();
+initSync();
+</script>
+</body>
+</html>
