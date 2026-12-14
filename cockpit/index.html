@@ -682,6 +682,11 @@ function applyPatches(){
     S.alert="Semaine du 14 décembre : la VMA (samedi) et la Zone 4 (dimanche) reviennent dans le plan de Mounir. Feu vert seulement si les footings de mardi et mercredi passent à 0–2/10. Kiné : ne pas forcer. Bouskoura bannie.";
     S.patches.push('nolio-w2');
   }
+  if(!S.patches.includes('tue15-kine')){
+    const d=S.days['2026-12-15'];
+    if(d && d.status!=='Réalisée' && !has(d.actual)){ Object.assign(d,{slot:'Matin',place:'Aïn Diab',time:'07:15',backup:'Tapis Smart Fit (plat, arrêt facile)'}); if(!/kiné/i.test(d.notes||'')) d.notes=('RDV kiné entre 12h et 14h : course le matin. Note la gêne pendant la course (km où elle apparaît) pour la lui montrer. Renfo bas du corps après le RDV, selon ce qu\'elle dit. '+(d.notes||'')).trim(); }
+    S.patches.push('tue15-kine');
+  }
   if(!S.patches.includes('tue8-pain')){
     const t=S.days['2026-12-08'];
     if(t && String(t.pain)==='0') t.pain='';
@@ -1273,7 +1278,7 @@ function init(){
       save(); drawAll(); toast('Données importées ✓'); }catch{ toast('Fichier incompatible.'); } $('importFile').value=''; };
   $('printBtn').onclick=()=>window.print();
   $('resetBtn').onclick=()=>{ if(confirm('Effacer toutes tes saisies et revenir au programme de départ ?')){ S=seed(); save(); drawAll(); toast('Cockpit réinitialisé.'); } };
-  $('verLine').textContent='Version 7 · '+(window.CUISINE_CONFIG?'en ligne':'fichier local')+' · semaine du 14 déc.';
+  $('verLine').textContent='Version 8 · '+(window.CUISINE_CONFIG?'en ligne':'fichier local')+' · semaine du 14 déc.';
   tick(); setInterval(tick,1000);
   drawAll();
 }
