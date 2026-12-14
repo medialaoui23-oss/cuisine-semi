@@ -658,6 +658,30 @@ function applyPatches(){
     S.alert="Mounir a adapté la semaine le 8 décembre à cause du genou : plus de VMA, de côtes ni de tempo. Footings faciles en Zone 2, renfo hanche, genou et dos, vélo ou elliptique. Kiné : rien de grave, renforcer, ne pas forcer. Bouskoura bannie.";
     S.patches.push('nolio-w1-v2');
   }
+  if(!S.patches.includes('nolio-w2')){
+    const Z1="(10:00 - 09:05) min/km", Z2="(09:05 - 08:20) min/km", Z3="(08:20 - 07:41) min/km", Z4="(07:41 - 06:40) min/km", Z6="(06:14 - 05:52) min/km", Z7="(05:52 - 05:15) min/km";
+    const RENFO_BAS="Renforcement musculaire - Circuit Renfo - Bas du Corps (VIDEO)\nSquat arrière 3 × 15 · Squat bulgare 3 × 10 · RDL haltères 3 × 10 · RDL 3 × 10 · Fentes marchées 2 × 20 · Fentes overhead 2 × 15 · Hip thrust 3 × 15 · Relevé de bassin 3 × 15 · Copenhagen 4 × 15 · Mollets 3 × 15 · Gainage + latéral 60 s · Chaise 3 × 60 s.\nGenou : amplitude réduite sur squats et fentes si ça tire côté externe.";
+    const W2={
+      '2026-12-14':{session:'Repos',km:'',min:'',type:'Repos',place:'Maison',time:'—',backup:'',program:[{title:'REPOS',src:'Nolio',text:'REPOS'}]},
+      '2026-12-15':{session:'Relâchement + LD / Renfo bas du corps',km:5.35,min:48,type:'Footing',slot:'Matin',place:'Aïn Diab',time:'07:15',backup:'Renfo le soir au Smart Fit Onomo',
+        program:[{title:'Relâchement + LD',src:'Nolio',text:`Durée : 0:48:00\nDistance : 5.35 km\n\n20' @Zone 1 ${Z1} Échauffement\n\n25' @Zone 2 ${Z2} Corps de séance Touch Lap pour passer aux allongements\n\n-- 4x\n\n15" @Zone 6 ${Z6} Corps de séance Allongement relâché\n\n30" @Zone 1 ${Z1} Récupération\n\n--`},{title:'Circuit Renfo - Bas du Corps',src:'Nolio',text:RENFO_BAS}]},
+      '2026-12-16':{session:'Relâchement 45 min + 6 LD',km:5.6,min:48,type:'Footing',slot:'Midi',place:'Almaz',time:'12:30',backup:'Anfa Park',
+        program:[{title:'Relâchement 45 min + 6 LD',src:'Nolio',text:`Durée : 0:48:00\nDistance : 5.6 km\n\n45' @Zone 2 ${Z2} Corps de séance Footing facile\n\n-- 6x\n\n15" @Zone 6 ${Z6} Corps de séance Ligne droite relâchée\n\n15" @Zone 1 ${Z1} Récupération\n\n--`}]},
+      '2026-12-17':{session:'Circuit Dos & Posture + vélo / elliptique 15 min',km:'',min:35,type:'Renfo',slot:'Midi',place:'Smart Fit Almaz',time:'12:30',backup:'Smart Fit Onomo',
+        program:[{title:'Circuit Renfo - Dos & Posture',src:'Nolio',text:'Renforcement musculaire - Circuit Dos & Posture, environ 20 min, avec élastique. Vidéos dans Nolio.'},{title:"Vélo / elliptique 15' Z2",src:'Nolio',text:`15' @Zone 2 ${Z2} Corps de séance Vélo ou elliptique, effort facile`}]},
+      '2026-12-18':{session:'Footing 30 min + Renfo stabilité hanche & genou',km:3.5,min:60,type:'Footing',slot:'Matin',place:'Aïn Diab',time:'07:30',backup:'Renfo et douche à Smart Fit juste après',
+        program:[{title:'Échauffement 30 min',src:'Nolio',text:`Durée : 0:30:00\nDistance : 3.5 km\n\n30' @Zone 2 ${Z2} Échauffement Footing facile, terrain plat`},{title:'Circuit Renfo - Stabilité Hanche & Genou',src:'Nolio',text:'Renforcement musculaire - anti essuie-glace (TFL), environ 30 min, sans charge. Vidéos dans Nolio.'}]},
+      '2026-12-19':{session:'VMA : 6 × 800 m r1\'30',km:10.09,min:73,type:'Intensité',slot:'Week-end matin',place:'Idéal (groupe)',time:'Horaire du groupe (à confirmer)',backup:'Seul à Dar Bouazza sur le plat, ou footing facile si le genou n\'est pas prêt',status:'En attente',
+        notes:"Feu vert seulement si mardi et mercredi sont passés à 0–2/10 et rien le lendemain. Sinon : 40 min faciles et prévenir Mounir. Tu peux t'arrêter à 4 ou 5 × 800 m.",
+        program:[{title:"VMA : 6 × 800 m r1'30",src:'Nolio',text:`Durée : 1:13:06\nDistance : 10.087 km\n\n25' @Zone 2 ${Z2} Échauffement Monte doucement\n\n-- 3x\n\n15" @Zone 7 ${Z7} Corps de séance Ligne droite, relâchée, pas un sprint\n\n15" @Zone 1 ${Z1} Repos\n\n--\n\n1' @Zone 1 ${Z1} Récupération Trot lent, Touch Lap pour lancer la séance\n\n-- 6x\n\n800m @Zone 7 ${Z7} Corps de séance Régulier, RPE 7 (4'12 à 4'42 par 800 m)\n\n1'30 @Zone 1 ${Z1} Repos Trot très lent\n\n--\n\n10' @Zone 2 ${Z2} Récupération Note tes sensations`}]},
+      '2026-12-20':{session:'Long run progressif 1 h 15',km:9.2,min:75,type:'Sortie longue',slot:'Week-end matin',place:'Dar Bouazza',time:'07:30',backup:'Aïn Diab',status:'En attente',
+        notes:"Nolio indique 6h00 : il fait nuit jusqu'à 7h20, d'où 7h30. Les 15 min en Zone 4 seulement si samedi s'est bien passé ; sinon tout en Zone 2.",
+        program:[{title:'Long run progressif 1 h 15',src:'Nolio',text:`Durée : 1:15:00\nDistance : 9.2 km\n\n30' @Zone 2 ${Z2} Échauffement\n\n15' @Zone 3 ${Z3} Corps de séance Progressif\n\n15' @Zone 4 ${Z4} Corps de séance Soutenu, régulier\n\n15' @Zone 2 ${Z2} Récupération Retour au calme`}]}
+    };
+    for(const [date,v] of Object.entries(W2)){ const d=S.days[date]; if(!d || d.status==='Réalisée' || has(d.actual)) continue; Object.assign(d,{status:'Planifiée',notes:''},v,{edited:true}); }
+    S.alert="Semaine du 14 décembre : la VMA (samedi) et la Zone 4 (dimanche) reviennent dans le plan de Mounir. Feu vert seulement si les footings de mardi et mercredi passent à 0–2/10. Kiné : ne pas forcer. Bouskoura bannie.";
+    S.patches.push('nolio-w2');
+  }
   if(!S.patches.includes('tue8-pain')){
     const t=S.days['2026-12-08'];
     if(t && String(t.pain)==='0') t.pain='';
@@ -1249,7 +1273,7 @@ function init(){
       save(); drawAll(); toast('Données importées ✓'); }catch{ toast('Fichier incompatible.'); } $('importFile').value=''; };
   $('printBtn').onclick=()=>window.print();
   $('resetBtn').onclick=()=>{ if(confirm('Effacer toutes tes saisies et revenir au programme de départ ?')){ S=seed(); save(); drawAll(); toast('Cockpit réinitialisé.'); } };
-  $('verLine').textContent='Version 6 · '+(window.CUISINE_CONFIG?'en ligne':'fichier local')+' · semaine adaptée par Mounir';
+  $('verLine').textContent='Version 7 · '+(window.CUISINE_CONFIG?'en ligne':'fichier local')+' · semaine du 14 déc.';
   tick(); setInterval(tick,1000);
   drawAll();
 }
